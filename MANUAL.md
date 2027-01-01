@@ -1,6 +1,6 @@
 # 江汉历书 · Ephemeris Wuhanensis — 系统架构、数据流与操作手册 (MANUAL)
 
-> 版本：Rev 1.0 · 2027-01-01 · 武汉（`30.5928°N, 114.3055°E` · `Asia/Shanghai UTC+8`）  
+> 版本：Rev 1.2 · 2027-01-01 · 武汉（`30.5928°N, 114.3055°E` · `Asia/Shanghai UTC+8`）  
 > 状态：源码、Cloudflare D1 表结构与生产环境（`https://wuhan-almanac.pages.dev`）已双重实测验证  
 > 图文交互完整版：[江汉历书_EPHEMERIS_WUHANENSIS_系统架构与操作手册_MANUAL.html](file:///Users/wilson/agy/%E6%B1%9F%E6%B1%89%E5%8E%86%E4%B9%A6_EPHEMERIS_WUHANENSIS_%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C_MANUAL.html)
 
@@ -15,12 +15,15 @@
 - **免越狱「顶栏视觉消隐」与「疏朗 / 全景」模式**：
   - Kindle 原生浏览器顶部保留白色地址栏（且 KOReader 属于本地电子书阅读器，不能直接运行动态网页看板）。
   - 页面采用去除顶边框的开放式报头与浏览器白色顶栏融合，并提供一键切换 **`疏朗`**（`?airy=1`）大字模式，隐藏跨区航尺与汇率条，将释放出的纵向空间让给天象、气温、月历、龙骨四事与压舱铭文。
+- **Kindle WebKit 设置页兼容与 `/setup` 独立备用入口**：
+  - Kindle 浏览器对 `position: fixed` + `inset: 0` 浮层支持不佳，且虚拟键盘弹出时无法滚动 fixed 浮层；因此点击右上角 **`设置`**（或点击右下角同步状态栏）时，页面直接切换为**全屏文档流设置页**（避开 `inset` 简写，口令框采用明文显示便于墨水屏核对，并保持 ES5 兼容）。
+  - 额外提供零浮层的 **`/setup`** 极简独立配置页（`public/setup.html`），与主页共享同源 `localStorage`，方便 Kindle 首次绑定口令与排查云端连接。
 
 ---
 
 ## 02 · 五栏版面与纯本地历算引擎
 
-1. **Band 1 · 报头与纪年栏**：公历、农历干支、二十四节气与七十二候、武汉静默时钟及工具栏（`疏朗 / 清屏 / 反色 / A± / ?`）。
+1. **Band 1 · 报头与纪年栏**：公历、农历干支、二十四节气与七十二候、武汉静默时钟及工具栏（`疏朗 / 清屏 / 反色 / A± / 设置`）。
 2. **Band 2 · 双联铜版画**：
    - **左盘（江汉浑天 · 纯本地离线计算）**：基于儒略日、太阳黄经 `λ`、赤纬与均时差计算武汉真实日出/日中/日落、太阳实时仰角与昼长；以朔望月周期 `29.53059` 日渲染交叉排线月相盘；底部附 **2027 年轮刻度尺**。
    - **右盘（江城气象 · `/api/data` 实况）**：实时温度/体感/湿度/气压/AQI、8 方位风向玫瑰、武汉湿冷/暑热生活提示、24 小时温雨曲线与未来 4 日预报。
@@ -28,7 +31,7 @@
 4. **Band 4 · 当月历表 × 龙骨每日四事**：
    - 左栏：周一起始月历（含节气日点标）+ 下节气、岁时节日与自定义锚点倒计时。
    - 右栏：测深状态（浅滩 / 巡航 / 深水）+ 饮水四刻、动身、留白、止键 4 枚 0ms 反色打卡格 + 汇率/日照速览条。
-5. **Band 5 · 压舱铭文与微缩状态栏**：36 则按日轮换铭文（点按左侧印章手动切换）、实况更新时间、D1 同步状态与整点清屏状态。
+5. **Band 5 · 压舱铭文与微缩状态栏**：36 则按日轮换铭文（点按左侧印章手动切换）、实况更新时间、D1 同步状态（点按右下角状态栏同样可进入 `设置`）与整点清屏状态。
 
 ---
 
@@ -37,7 +40,7 @@
 ```text
 [01 发布网页 · 更新代码时执行]
   Mac · AGY (public/, functions/, migrations/, wrangler.toml)
-    ──(Wrangler / git push)──> Cloudflare Pages + GitHub
+    ──(Wrangler / git push)──> Cloudflare Pages (/ · /setup · Functions) + GitHub
     ──(访问网址)──> Kindle / 手机 / Mac 浏览器
 
 [02 更新公共信息 · 打开页面时及每 15 分钟]
@@ -48,7 +51,7 @@
 [03 同步打卡与测深 · 配置口令后点击 350ms 防抖上传 + 每 5 分钟拉取]
   Kindle / 手机 / Mac (0ms 本地写入 localStorage + outbox 队列)
     <──(Bearer / HttpOnly Cookie → /api/keel)──> 鉴权去重与折叠引擎
-    <──(SQL 事务)──> Cloudflare D1 (wuhan-almanac-db, APAC): keel_events + keel_daily
+    <──(SQL 事务)──> Cloudflare D1 (wuhan-almanac-db, APAC): metric_defs + keel_events + metric_daily + keel_daily + terminal_devices
 ```
 
 - **部署后，Mac 可以关机**：日常运行时 Kindle 直接访问 Cloudflare 边缘网络。
@@ -146,7 +149,18 @@ curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
 ## 08 · Kindle 5.19.2 调校与日常运维命令
 
 - **Kindle PW5 (`5.19.2`) 常亮**：在 USB 根目录创建无后缀空文件 `TESTD_PREVENT_SCREENSAVER`，安全弹出并重启 Kindle 即可关闭自动锁屏（删除该文件并重启可恢复）；5.19 原生菜单另可在「设置 → 设备选项 → 休眠定时器」设为最长 1 小时，页面同时内置 Chromium Screen Wake Lock。
-- **单次口令导入或独立配置页**：在设备浏览器访问 **`https://wuhan-almanac.pages.dev/setup`**（大字无弹窗极简配置页，带实时连通性测试），或访问一次 `https://wuhan-almanac.pages.dev/#token=<YOUR_KEEL_AUTH_TOKEN>`，页面保存后自动清除地址栏中的 `#token=`。
+- **口令绑定与配置入口（三种方式）**：
+  1. **看板内置设置页**：点右上角 `设置`（或点右下角同步状态栏），进入全屏文档流设置面板，明文填入同步口令保存。
+  2. **极简独立配置页 `/setup`（推荐 Kindle 首次配置）**：访问 **`https://wuhan-almanac.pages.dev/setup`**，17px 大字单列无弹窗、与主页共享 `localStorage`，保存时实时校验 `/api/keel` 连通性并自动触发本机旧记录迁移，支持直接导出 CSV / JSON 或一键返回历书主页。
+  3. **一次性链接导入**：访问一次 `https://wuhan-almanac.pages.dev/#token=<YOUR_KEEL_AUTH_TOKEN>`，页面自动保存口令并清除地址栏中的 `#token=`。
+- **核心目录清单（`wuhan-almanac`）**：
+  - `public/index.html`：主看板单文件前端（根目录同步副本 `江汉历书_WUHAN_ALMANAC_Kindle_Paperwhite.html`）。
+  - `public/setup.html`：极简独立配置页（路由 `/setup`），支持口令绑定、D1 实时连通测试、显示偏好与 CSV/JSON 导出。
+  - `public/_headers`：UTF-8、缓存策略与 `/api/keel` `no-store` 响应头（注：静态 `.html` 依赖 Cloudflare Pages 原生 Pretty URLs，切勿在 `_redirects` 中写 `/setup /setup.html 200`，否则会触发 `308` 自重定向循环）。
+  - `functions/api/data.js`：武汉天气、AQI 与汇率三路边缘聚合接口。
+  - `functions/api/keel.js`：SHA-256 恒定时间鉴权、v2 通用指标管理、幂等入库、单指标折叠与多格式 CSV/JSON 导出。
+  - `migrations/0001_init.sql`、`migrations/0002_generic_metrics.sql`：D1 核心表与通用多指标/多终端演进建表脚本。
+  - `wrangler.toml`、`MANUAL.md`：Cloudflare Pages 构建目录（`public`）、D1 绑定配置与随仓操作手册。
 - **日常运维命令**：
   ```bash
   # 重新部署 Pages（自动同步 D1 绑定）
