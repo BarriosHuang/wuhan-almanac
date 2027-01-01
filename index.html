@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>江汉历书 · Ephemeris Wuhanensis</title>
+<style>
+:root {
+  --paper: #ffffff;
+  --ink: #000000;
+  --ink2: #222222;
+  --ink3: #525252;
+  --app-h: 100vh;
+  --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "PMingLiU", Palatino, Georgia, "Times New Roman", serif;
+  --mono: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+}
+body.invert {
+  --paper: #000000;
+  --ink: #ffffff;
+  --ink2: #e6e6e6;
+  --ink3: #b0b0b0;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+  animation: none !important;
+  transition: none !important;
+}
+html {
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  height: var(--app-h);
+  width: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Desktop preview frame matches 23-model Paperwhite 3:4 portrait proportion */
+.sheet-wrap {
+  width: 100%;
+  height: var(--app-h);
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+@media (min-width: 900px) and (min-height: 740px) {
+  body {
+    background: #dedede;
+  }
+  body.invert {
+    background: #141414;
+  }
+  .sheet-wrap {
+    max-width: calc(var(--app-h) * 0.755);
+    margin: 0 auto;
+    border-left: 2px solid var(--ink);
+    border-right: 2px solid var(--ink);
+  }
+}
+
+.frame {
+  flex: 1;
+  min-height: 0;
+  border: 2.5px solid var(--ink);
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+.inner-frame {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Shared engraving rules */
+.mono {
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+}
+.cap-lbl {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+button {
+  font-family: var(--serif);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  padding: 1px 5px;
+  font-size: 0.64rem;
+  line-height: 1.3;
+  cursor: pointer;
+  border-radius: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+button.active, button:active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ================= BAND 1: MASTHEAD (~9.5%) ================= */
+.band-mast {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--ink);
+  padding: 4px 8px 4px;
+  gap: 6px;
+}
+.mast-left {
+  flex: 1.15;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.mast-date {
+  font-size: 1.18rem;
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.mast-lunar {
+  font-size: 0.68rem;
+  color: var(--ink2);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mast-center {
+  flex: 1.05;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  padding: 0 6px;
+  text-align: center;
+}
+.mast-title-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mast-title {
+  font-size: 1.24rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  margin-right: -0.16em;
+}
+.mast-sub {
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  color: var(--ink3);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.mast-right {
+  flex: 1.15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-width: 0;
+}
+.mast-top-r {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.mast-clock {
+  font-family: var(--mono);
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.mast-term {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.mast-tools {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+/* ================= BAND 2: HERO DIPTYCH (~37%) ================= */
+.band-hero {
+  flex: 3.55 1 0;
+  min-height: 0;
+  display: flex;
+  border-bottom: 1.5px solid var(--ink);
+}
+.plate-left {
+  flex: 0 0 53%;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--ink);
+  padding: 5px 7px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.plate-right {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px 7px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.plate-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+  margin-bottom: 3px;
+  flex: 0 0 auto;
+}
+.plate-hdr b {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+.astro-svg-box {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.astro-svg-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ring-bar {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--ink);
+  padding-top: 3px;
+  margin-top: 2px;
+}
+.ring-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  line-height: 1.15;
+  margin-bottom: 2px;
+}
+.ring-meta b { font-weight: 900; }
+
+/* Weather Right Plate */
+.wx-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+.wx-temp-blk {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.wx-temp {
+  font-size: 2.55rem;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+.wx-icon-box {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+}
+.wx-icon-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wx-stats {
+  text-align: right;
+  font-size: 0.65rem;
+  line-height: 1.3;
+}
+.wx-stats .wx-cond {
+  font-size: 0.88rem;
+  font-weight: 900;
+}
+#wx-hl, #wx-hum {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+}
+.wx-badge {
+  display: inline-block;
+  border: 1px solid var(--ink);
+  padding: 0 3px;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  margin-left: 2px;
+}
+.wx-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-top: 1px dotted var(--ink);
+  border-bottom: 1px dotted var(--ink);
+  padding: 3px 0;
+  margin: 2px 0;
+  flex: 0 0 auto;
+}
+.wx-cue {
+  flex: 1;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: var(--ink);
+  font-weight: 700;
+}
+.wx-wind-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  border-left: 1px solid var(--ink);
+  padding-left: 5px;
+}
+.wx-wind-box svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+.wx-wind-txt {
+  font-size: 0.6rem;
+  line-height: 1.22;
+  white-space: nowrap;
+}
+.wx-chart-box {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+.wx-chart-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wx-days {
+  flex: 0 0 auto;
+  display: flex;
+  border-top: 1px solid var(--ink);
+  padding-top: 2px;
+  margin-top: 2px;
+}
+.wx-day {
+  flex: 1;
+  text-align: center;
+  font-size: 0.6rem;
+  line-height: 1.18;
+  border-right: 1px dotted var(--ink3);
+  padding: 0 2px;
+}
+.wx-day:last-child { border-right: none; }
+.wx-day b { display: block; font-weight: 900; font-size: 0.62rem; }
+.wx-day .d-cond { color: var(--ink2); font-size: 0.56rem; }
+.wx-day .d-rng { font-family: var(--mono); font-weight: 700; font-size: 0.6rem; }
+
+/* ================= BAND 3: TRI-ZONE CHRONOMETER (~13%) ================= */
+.band-tz {
+  flex: 1.35 1 0;
+  min-height: 0;
+  border-bottom: 1.5px solid var(--ink);
+  padding: 3px 8px 3px;
+  display: flex;
+  flex-direction: column;
+}
+.tz-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1px;
+  flex: 0 0 auto;
+}
+.tz-hdr b {
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+.tz-svg-box {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+.tz-svg-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ================= BAND 4: LIFE & KEELBOOK (~26.5%) ================= */
+.band-life {
+  flex: 2.65 1 0;
+  min-height: 0;
+  display: flex;
+  border-bottom: 1.5px solid var(--ink);
+}
+.life-left {
+  flex: 0 0 46%;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--ink);
+  padding: 4px 7px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.life-right {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px 7px 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.cal-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  flex: 1 1 0;
+}
+.cal-tbl th {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: var(--ink3);
+  border-bottom: 1px solid var(--ink);
+  padding: 1px 0;
+  text-align: center;
+}
+.cal-tbl td {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  padding: 1px 0;
+  line-height: 1.15;
+  position: relative;
+}
+.cal-tbl td.wknd { color: var(--ink3); }
+.cal-tbl td.today {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 900;
+}
+.cal-tbl td.has-term::after {
+  content: "";
+  display: block;
+  width: 3px;
+  height: 3px;
+  background: var(--ink);
+  border-radius: 50%;
+  margin: 0 auto;
+}
+.cal-tbl td.today.has-term::after {
+  background: var(--paper);
+}
+.milestones {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--ink);
+  padding-top: 3px;
+  margin-top: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ms-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.62rem;
+  line-height: 1.2;
+}
+.ms-row .ms-k {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ms-row .ms-v {
+  font-family: var(--mono);
+  font-weight: 700;
+  white-space: nowrap;
+  margin-left: 6px;
+}
+
+/* Keelbook right column */
+.keel-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--ink);
+  padding-bottom: 2px;
+  margin-bottom: 4px;
+  flex: 0 0 auto;
+}
+.keel-hdr b {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+.sound-btns {
+  display: flex;
+  gap: 2px;
+}
+.sound-btns button {
+  font-size: 0.58rem;
+  padding: 1px 4px;
+}
+.keel-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 4px;
+}
+.k-tile {
+  border: 1.5px solid var(--ink);
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  cursor: pointer;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.k-tile.done {
+  background: var(--ink);
+  color: var(--paper);
+}
+.k-tile .kt-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.k-tile .kt-name {
+  font-size: 0.76rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.k-tile .kt-sub {
+  font-size: 0.56rem;
+  opacity: 0.85;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-tile .kt-ico {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+.k-tile .kt-ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.fx-strip {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--ink);
+  padding-top: 3px;
+  margin-top: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fx-strip b { color: var(--ink); }
+
+/* ================= BAND 5: BALLAST EPIGRAPH (~14%) ================= */
+.band-ballast {
+  flex: 1.38 1 0;
+  min-height: 0;
+  padding: 3px 8px 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.epigraph-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.seal-btn {
+  flex: 0 0 34px;
+  height: 34px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  padding: 0;
+}
+.epi-body {
+  flex: 1;
+  min-width: 0;
+}
+.epi-zh {
+  font-size: 0.86rem;
+  font-weight: 900;
+  line-height: 1.32;
+  color: var(--ink);
+}
+.epi-en {
+  font-size: 0.64rem;
+  font-style: italic;
+  color: var(--ink3);
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.colophon {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--ink);
+  padding-top: 2px;
+  margin-top: 3px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  color: var(--ink3);
+  letter-spacing: 0.04em;
+}
+
+/* ================= E-INK ANTI-GHOSTING FLASH & MODAL ================= */
+#flash-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: none;
+  pointer-events: none;
+}
+#modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--paper);
+  display: none;
+  padding: 14px;
+  overflow-y: auto;
+}
+#modal-bg.open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-card {
+  width: 100%;
+  max-width: 480px;
+  border: 2.5px solid var(--ink);
+  padding: 12px 14px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.modal-card h2 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  border-bottom: 1.5px solid var(--ink);
+  padding-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.modal-card h3 {
+  margin: 10px 0 4px;
+  font-size: 0.8rem;
+  border-bottom: 1px dotted var(--ink);
+  padding-bottom: 2px;
+}
+.modal-card p, .modal-card li {
+  font-size: 0.74rem;
+  line-height: 1.55;
+  margin: 3px 0;
+}
+.modal-card ol {
+  margin: 4px 0 6px 1.2em;
+  padding: 0;
+}
+.modal-card code {
+  font-family: var(--mono);
+  border: 1px solid var(--ink);
+  padding: 0 4px;
+  font-weight: 700;
+}
+.ms-form {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ms-form input {
+  font-family: var(--serif);
+  font-size: 0.74rem;
+  padding: 4px 6px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 0;
+}
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ink);
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.modal-actions button {
+  font-size: 0.74rem;
+  padding: 4px 10px;
+}
+</style>
+</head>
+<body>
+
+<!-- Global Reusable Copperplate Engraving Patterns -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <pattern id="hatch-diag" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="var(--ink)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch-dense" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="3" stroke="var(--ink)" stroke-width="1"/>
+    </pattern>
+    <pattern id="hatch-cross" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0,4 L4,0 M-1,1 L1,-1 M3,5 L5,3 M0,0 L4,4" stroke="var(--ink)" stroke-width="0.75"/>
+    </pattern>
+    <pattern id="stipple" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle cx="1.2" cy="1.2" r="0.65" fill="var(--ink)"/>
+      <circle cx="3.2" cy="3.2" r="0.55" fill="var(--ink)"/>
+    </pattern>
+    <pattern id="wave-yangtze" width="18" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0,3 Q4.5,1 9,3 T18,3" fill="none" stroke="var(--ink)" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="sheet-wrap">
+  <div class="frame">
+    <div class="inner-frame">
+
+      <!-- BAND 1: MASTHEAD -->
+      <header class="band-mast">
+        <div class="mast-left">
+          <div class="mast-date" id="m-date">1月1日 · 星期五</div>
+          <div class="mast-lunar" id="m-lunar">丙午年 · 冬月廿四</div>
+        </div>
+        <div class="mast-center">
+          <div class="mast-title-row">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+              <path d="M3,14 Q9,10 12,13 T21,11" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+              <path d="M6,6 Q11,10 12,13" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+              <circle cx="12" cy="13" r="1.6" fill="var(--ink)"/>
+            </svg>
+            <span class="mast-title">江汉历书</span>
+          </div>
+          <div class="mast-sub">EPHEMERIS WUHANENSIS · 30°35′N 114°18′E</div>
+        </div>
+        <div class="mast-right">
+          <div class="mast-top-r">
+            <span class="mast-term" id="m-term">冬至 · 三候</span>
+            <span class="mast-clock" id="m-clock">18:05</span>
+          </div>
+          <div class="mast-tools">
+            <button id="btn-flash" title="黑白反色清屏除残影">清屏</button>
+            <button id="btn-invert" title="反色夜间模式">反色</button>
+            <button id="btn-scale" title="调整字号比例">A±</button>
+            <button id="btn-help" title="Kindle 常亮指南与设置">?</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- BAND 2: HERO COPPERPLATE DIPTYCH -->
+      <section class="band-hero">
+        <!-- LEFT PLATE: ASTROLABE & ANNUAL RING -->
+        <div class="plate-left">
+          <div class="plate-hdr">
+            <b>江汉浑天 · 日月行度</b>
+            <span class="cap-lbl" id="daylight-lbl">昼长 10h12m</span>
+          </div>
+          <div class="astro-svg-box" id="astro-box"></div>
+          <div class="ring-bar">
+            <div class="ring-meta">
+              <span id="ring-title"><b>心材 · 年轮</b> 第 1 环</span>
+              <span class="mono" id="ring-stat">第 1/365 日 · W01</span>
+            </div>
+            <div id="ring-svg-box"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT PLATE: WUHAN METEOROLOGY -->
+        <div class="plate-right">
+          <div class="plate-hdr">
+            <b>江城气象 · 温雨风压</b>
+            <span class="cap-lbl" id="wx-src-lbl">武汉实况</span>
+          </div>
+          <div class="wx-top">
+            <div class="wx-temp-blk">
+              <div class="wx-icon-box" id="wx-icon"></div>
+              <div class="wx-temp" id="wx-temp">5°</div>
+            </div>
+            <div class="wx-stats">
+              <div><span class="wx-cond" id="wx-cond">阴</span> <span class="wx-badge" id="wx-aqi">AQI —</span></div>
+              <div id="wx-hl">1° / 6° · 体感 2°</div>
+              <div id="wx-hum">湿度 74% · 1024 hPa</div>
+            </div>
+          </div>
+          <div class="wx-mid">
+            <div class="wx-cue" id="wx-cue">江风湿冷透骨，出门宜添绒衣护颈。</div>
+            <div class="wx-wind-box">
+              <div id="wind-rose"></div>
+              <div class="wx-wind-txt" id="wind-txt">北风 2级<br><span class="mono">8 km/h</span></div>
+            </div>
+          </div>
+          <div class="wx-chart-box" id="wx-chart"></div>
+          <div class="wx-days" id="wx-days"></div>
+        </div>
+      </section>
+
+      <!-- BAND 3: TRI-ZONE CHRONOMETER -->
+      <section class="band-tz">
+        <div class="tz-hdr">
+          <b>同轴航尺 · 跨区昼夜与协同窗</b>
+          <span class="cap-lbl" id="tz-summary">武汉 / 欧洲 / 美东 · 此刻对齐</span>
+        </div>
+        <div class="tz-svg-box" id="tz-box"></div>
+      </section>
+
+      <!-- BAND 4: LIFE & KEELBOOK -->
+      <section class="band-life">
+        <div class="life-left">
+          <div class="plate-hdr">
+            <b id="cal-title">2027年 1月历表</b>
+            <span class="cap-lbl">● 节气日</span>
+          </div>
+          <table class="cal-tbl" id="cal-tbl"></table>
+          <div class="milestones" id="milestones"></div>
+        </div>
+        <div class="life-right">
+          <div class="keel-hdr">
+            <b>龙骨 · 每日四事</b>
+            <div class="sound-btns" id="sound-btns">
+              <button data-s="shallow">浅滩</button>
+              <button data-s="cruise">巡航</button>
+              <button data-s="deep">深水</button>
+            </div>
+          </div>
+          <div class="keel-grid" id="keel-grid"></div>
+          <div class="fx-strip" id="fx-strip">
+            <span>汇率与日晷推算加载中…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 5: BALLAST EPIGRAPH -->
+      <footer class="band-ballast">
+        <div class="epigraph-row">
+          <button class="seal-btn" id="btn-next-epi" title="点按切换下一则铭文">压舱<br>铭文</button>
+          <div class="epi-body">
+            <div class="epi-zh" id="epi-zh"></div>
+            <div class="epi-en" id="epi-en"></div>
+          </div>
+        </div>
+        <div class="colophon">
+          <span id="col-left">江汉历书 · PAPERWHITE 300PPI · 武汉</span>
+          <span id="col-right">15m 静默刷新 · 整点清屏 [开]</span>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+</div>
+
+<!-- E-Ink Full-Screen Anti-Ghosting Flash Overlay -->
+<div id="flash-layer"></div>
+
+<!-- Kindle Setup & Custom Milestone Modal -->
+<div id="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>
+      <span>Kindle Paperwhite 常亮指南与设置</span>
+      <button id="btn-close-modal">关闭 ×</button>
+    </h2>
+    <h3>一、23 款 Paperwhite 桌面常亮步骤</h3>
+    <ol>
+      <li>在 Kindle 主页顶部搜索框输入 <code>~ds</code> 并按回车，即可关闭自动休眠锁屏（屏幕保持常亮；日后想恢复休眠，长按电源键重启即可）。</li>
+      <li>在体验版浏览器打开本页网址并添加书签，建议将背光调至 4–8 级（室内纸感最舒适）。</li>
+      <li>若页面文字略大或略小，点按右上角 <code>A±</code> 按钮即可在 92% / 100% / 108% / 116% 之间切换并自动记忆。</li>
+    </ol>
+    <h3>二、防残影与数据刷新</h3>
+    <p>本页零动画，每 1 分钟静默更新时钟，每 15 分钟从同源 <code>/api/data</code> 拉取武汉气象、AQI 与汇率（断网时保留上次实况，天文日月与农历全程本地离线计算）。</p>
+    <p>
+      <label style="cursor:pointer">
+        <input type="checkbox" id="chk-auto-flash" style="vertical-align:middle"> 整点自动执行 260ms 黑白反色清屏（消除墨水屏残影）
+      </label>
+    </p>
+    <h3>三、自定义家事 / 旅行倒计时</h3>
+    <div class="ms-form">
+      <input type="text" id="in-ms-title" placeholder="例如：春季江汉行 / 纪念日" maxlength="20">
+      <input type="date" id="in-ms-date">
+    </div>
+    <div class="modal-actions">
+      <button id="btn-force-sync">立即刷新实况</button>
+      <button id="btn-save-settings" class="active">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var WUHAN_LAT = 30.5928;
+  var WUHAN_LON = 114.3055;
+  var TZ_OFFSET = 8; // UTC+8
+  var RAD = Math.PI / 180;
+  var DEG = 180 / Math.PI;
+
+  var WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
+  var STEMS = "甲乙丙丁戊己庚辛壬癸";
+  var BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+  var LUNAR_MONTHS = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"];
+  var LUNAR_DAYS = [
+    "初一","初二","初三","初四","初五","初六","初七","初八","初九","初十",
+    "十一","十二","十三","十四","十五","十六","十七","十八","十九","二十",
+    "廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"
+  ];
+
+  // Proven lunar bitmask table 1900–2100
+  var LUNAR_INFO = [
+    0x04BD8,0x04AE0,0x0A570,0x054D5,0x0D260,0x0D950,0x16554,0x056A0,0x09AD0,0x055D2,
+    0x04AE0,0x0A5B6,0x0A4D0,0x0D250,0x1D255,0x0B540,0x0D6A0,0x0ADA2,0x095B0,0x14977,
+    0x04970,0x0A4B0,0x0B4B5,0x06A50,0x06D40,0x1AB54,0x02B60,0x09570,0x052F2,0x04970,
+    0x06566,0x0D4A0,0x0EA50,0x06E95,0x05AD0,0x02B60,0x186E3,0x092E0,0x1C8D7,0x0C950,
+    0x0D4A0,0x1D8A6,0x0B550,0x056A0,0x1A5B4,0x025D0,0x092D0,0x0D2B2,0x0A950,0x0B557,
+    0x06CA0,0x0B550,0x15355,0x04DA0,0x0A5B0,0x14573,0x052B0,0x0A9A8,0x0E950,0x06AA0,
+    0x0AEA6,0x0AB50,0x04B60,0x0AAE4,0x0A570,0x05260,0x0F263,0x0D950,0x05B57,0x056A0,
+    0x096D0,0x04DD5,0x04AD0,0x0A4D0,0x0D4D4,0x0D250,0x0D558,0x0B540,0x0B6A0,0x195A6,
+    0x095B0,0x049B0,0x0A974,0x0A4B0,0x0B27A,0x06A50,0x06D40,0x0AF46,0x0AB60,0x09570,
+    0x04AF5,0x04970,0x064B0,0x074A3,0x0EA50,0x06B58,0x05AC0,0x0AB60,0x096D5,0x092E0,
+    0x0C960,0x0D954,0x0D4A0,0x0DA50,0x07552,0x056A0,0x0ABB7,0x025D0,0x092D0,0x0CAB5,
+    0x0A950,0x0B4A0,0x0BAA4,0x0AD50,0x055D9,0x04BA0,0x0A5B0,0x15176,0x052B0,0x0A930,
+    0x07954,0x06AA0,0x0AD50,0x05B52,0x04B60,0x0A6E6,0x0A4E0,0x0D260,0x0EA65,0x0D530,
+    0x05AA0,0x076A3,0x096D0,0x04AFB,0x04AD0,0x0A4D0,0x1D0B6,0x0D250,0x0D520,0x0DD45,
+    0x0B5A0,0x056D0,0x055B2,0x049B0,0x0A577,0x0A4B0,0x0AA50,0x1B255,0x06D20,0x0ADA0,
+    0x14B63,0x09370,0x049F8,0x04970,0x064B0,0x168A6,0x0EA50,0x06B20,0x1A6C4,0x0AAE0,
+    0x0A2E0,0x0D2E3,0x0C960,0x0D557,0x0D4A0,0x0DA50,0x05D55,0x056A0,0x0A6D0,0x055D4,
+    0x052D0,0x0A9B8,0x0A950,0x0B4A0,0x0B6A6,0x0AD50,0x055A0,0x0ABA4,0x0A5B0,0x052B0,
+    0x0B273,0x06930,0x07337,0x06AA0,0x0AD50,0x14B55,0x04B60,0x0A570,0x054E4,0x0D160,
+    0x0E968,0x0D520,0x0DAA0,0x16AA6,0x056D0,0x04AE0,0x0A9D4,0x0A2D0,0x0D150,0x0F252,
+    0x0D520
+  ];
+
+  // 24 Solar Terms ordered by ecliptic longitude 0° (春分) to 345° (惊蛰), each 15°, with 72 Pentads (三候)
+  var SOLAR_TERMS = [
+    { name: "春分", p: ["玄鸟至", "雷乃发声", "始电"] },
+    { name: "清明", p: ["桐始华", "田鼠化为鴽", "虹始见"] },
+    { name: "谷雨", p: ["萍始生", "鸣鸠拂其羽", "戴胜降于桑"] },
+    { name: "立夏", p: ["蝼蝈鸣", "蚯蚓出", "王瓜生"] },
+    { name: "小满", p: ["苦菜秀", "靡草死", "麦秋至"] },
+    { name: "芒种", p: ["螳螂生", "鵙始鸣", "反舌无声"] },
+    { name: "夏至", p: ["鹿角解", "蜩始鸣", "半夏生"] },
+    { name: "小暑", p: ["温风至", "蟋蟀居宇", "鹰始鸷"] },
+    { name: "大暑", p: ["腐草为萤", "土润溽暑", "大雨时行"] },
+    { name: "立秋", p: ["凉风至", "白露降", "寒蝉鸣"] },
+    { name: "处暑", p: ["鹰乃祭鸟", "天地始肃", "禾乃登"] },
+    { name: "白露", p: ["鸿雁来", "玄鸟归", "群鸟养羞"] },
+    { name: "秋分", p: ["雷始收声", "蛰虫坯户", "水始涸"] },
+    { name: "寒露", p: ["鸿雁来宾", "雀入大水为蛤", "菊有黄华"] },
+    { name: "霜降", p: ["豺乃祭兽", "草木黄落", "蛰虫咸俯"] },
+    { name: "立冬", p: ["水始冰", "地始冻", "雉入大水为蜃"] },
+    { name: "小雪", p: ["虹藏不见", "天气上升", "闭塞而成冬"] },
+    { name: "大雪", p: ["鹖鴠不鸣", "虎始交", "荔挺出"] },
+    { name: "冬至", p: ["蚯蚓结", "麋角解", "水泉动"] },
+    { name: "小寒", p: ["雁北乡", "鹊始巢", "雉始鸲"] },
+    { name: "大寒", p: ["鸡乳", "征鸟厉疾", "水泽腹坚"] },
+    { name: "立春", p: ["东风解冻", "蛰虫始振", "鱼陟负冰"] },
+    { name: "雨水", p: ["獭祭鱼", "鸿雁来", "草木萌动"] },
+    { name: "惊蛰", p: ["桃始华", "仓庚鸣", "鹰化为鸠"] }
+  ];
+
+  // 36 Curated Ballast & Heartwood Epigraphs
+  var EPIGRAPHS = [
+    { zh: "产出会变便宜，经历交出去就不会回来。", en: "Output gets cheap; the doing does not come back." },
+    { zh: "停止键无需确认，去睡觉也是。", en: "STOP needs no confirmation. Neither does sleep." },
+    { zh: "先定想要什么，再开口。想要，只能由你提供。", en: "Decide what you want before you ask." },
+    { zh: "你爱的事留在手里，哪怕机器做得更快更好。", en: "Keep your hands on what you love." },
+    { zh: "只签你还看得见的东西。责任交不出去，只会变得看不见。", en: "Sign only what you can still see." },
+    { zh: "感受是天气，你是天空；风暴穿过你，但不是你。", en: "Feelings are weather, and you are the sky." },
+    { zh: "心材不再输水，却替整棵树站着。", en: "Heartwood no longer carries sap; it holds the tree upright." },
+    { zh: "两棵树冠之间留给光的那道缝，叫冠羞。", en: "Crown shyness: the seam of light two canopies leave for each other." },
+    { zh: "休耕不是荒废，江滩和人一样需要枯水期。", en: "Rest is not failure; even fields need to lie fallow." },
+    { zh: "这只是一个季节，不是永远。", en: "This is a season, not forever." },
+    { zh: "压舱石平时最重，起风时才显出它的安静。", en: "Ballast feels heaviest in calm water, and quietest in a gale." },
+    { zh: "慢下来把一件小事亲手做完，比同时推十件事更像活着。", en: "One small thing done by hand outweighs ten half-delegated." },
+    { zh: "它对的次数会比你多，但这和「它对你是对的」不是一回事。", en: "Being right more often is not the same as being right about you." },
+    { zh: "如其所是，便已足够。", en: "Content with as-is." },
+    { zh: "年轮从不跳过旱年，窄的那一圈同样算木头。", en: "A tight ring from a dry year is still sound timber." },
+    { zh: "两江合流处水色并不立刻混匀，差异本身就是地貌。", en: "Where two rivers meet, the waters travel side by side before blending." },
+    { zh: "出门看五分钟天空，很多紧绷会自动松开半格。", en: "Five minutes under an open sky loosens what analysis cannot." },
+    { zh: "把今天要发出去的事收成一件，剩下的留给明天。", en: "Narrow the day's outbound weight to one clear thing." },
+    { zh: "深水处声音轻，浅滩才处处起浪。", en: "Deep water runs quiet; only the shoals make noise." },
+    { zh: "不要在疲惫时做关乎长期的决定，先吃热饭、先睡一觉。", en: "Never make decade-scale choices on an empty tank." },
+    { zh: "好工具替你省力，坏习惯替你省掉思考。", en: "Good tools save effort; unexamined convenience erodes judgment." },
+    { zh: "每天留出一小块不向任何屏幕交代的时间。", en: "Guard one daily hour that answers to no screen." },
+    { zh: "写下来之前，念头只是雾；落纸之后，才看清轮廓。", en: "Before it touches paper, a worry is fog; ink gives it edges." },
+    { zh: "江风吹过梧桐叶的沙沙声，是武汉最准时的节气表。", en: "Plane trees in the river wind keep truer seasons than any calendar." },
+    { zh: "行船先测水深，忙乱时先量自己还剩几分气力。", en: "Take a sounding before setting sail, especially when hurried." },
+    { zh: "不必把今天过得完美，过得真实而温和就很好。", en: "You do not need a perfect day; an honest, gentle one is enough." },
+    { zh: "真正的秩序不是排满格子，而是知道哪些格子该留白。", en: "Order is not filling every square, but knowing which to leave bare." },
+    { zh: "小步向前也是向前：喝一杯水算数，出门走二十分钟也算数。", en: "Small progress is still progress; a glass of water counts." },
+    { zh: "远行是为了把视线拉远，归家是为了把脚步放实。", en: "Travel widens the horizon; coming home grounds the stride." },
+    { zh: "记住你走过的所有难季——你的通关记录依然是百分之百。", en: "You have survived every hard season so far; your record is 100%." },
+    { zh: "一页历书能装下的事有限，一天真正值得做的事也是。", en: "A single broadsheet holds only so much—so does a good day." },
+    { zh: "在噪声最多的时代，保持好奇与克制同样稀缺。", en: "Curiosity and restraint are equally rare in noisy times." },
+    { zh: "树往下扎根时，地面上看不到任何进度条。", en: "When roots deepen, nothing above ground shows a progress bar." },
+    { zh: "晚上把工作关在门外，让灯光只照见餐桌和书页。", en: "Leave work outside the door at dusk; keep the lamp for dinner and pages." },
+    { zh: "好的对话像两艘船并航，各自掌舵，偶尔递一盏灯。", en: "Good company is two boats holding course, passing a lantern now and then." },
+    { zh: "顺着节气穿衣吃饭，是最古老也最省心的生活算法。", en: "Dressing and eating with the solar terms is the oldest calm algorithm." }
+  ];
+
+  // Offline/initial fallback weather for Wuhan
+  var DEFAULT_WX = {
+    source: "offline",
+    updatedAt: null,
+    place: "武汉",
+    coords: "30°35′N 114°18′E",
+    current: {
+      temp: 6,
+      feelsLike: 3,
+      humidity: 72,
+      pressure: 1024,
+      code: 2,
+      condition: "多云",
+      windSpeedKmh: 9,
+      windDirDeg: 35,
+      windDirText: "东北风 2级",
+      windLevel: 2,
+      cue: "江风湿冷透骨，出门宜添绒衣护颈。"
+    },
+    hourly: [
+      { label: "03", temp: 2, pop: 10, code: 2 },
+      { label: "06", temp: 1, pop: 15, code: 3 },
+      { label: "09", temp: 4, pop: 10, code: 2 },
+      { label: "12", temp: 7, pop: 5, code: 1 },
+      { label: "15", temp: 8, pop: 10, code: 2 },
+      { label: "18", temp: 6, pop: 15, code: 2 },
+      { label: "21", temp: 4, pop: 20, code: 3 },
+      { label: "24", temp: 3, pop: 15, code: 3 }
+    ],
+    daily: [
+      { date: "", code: 2, condition: "多云", high: 8, low: 1, pop: 15 },
+      { date: "", code: 1, condition: "大部晴", high: 10, low: 2, pop: 5 },
+      { date: "", code: 3, condition: "阴", high: 9, low: 3, pop: 25 },
+      { date: "", code: 61, condition: "小雨", high: 7, low: 3, pop: 70 },
+      { date: "", code: 2, condition: "多云", high: 9, low: 2, pop: 15 }
+    ],
+    air: { aqi: 54, levelText: "良", pm25: 18 },
+    fx: null
+  };
+
+  var state = {
+    wx: loadCachedWx() || DEFAULT_WX,
+    epiOffset: 0,
+    lastFlashHour: -1,
+    settings: loadSettings()
+  };
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function dateKey(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function norm360(a) { return ((a % 360) + 360) % 360; }
+
+  function loadSettings() {
+    var def = {
+      invert: false,
+      scaleIdx: 1, // 0:92%, 1:100%, 2:108%, 3:116%
+      autoFlash: true,
+      msTitle: "立春 · 岁首新章",
+      msDate: "2027-02-04"
+    };
+    try {
+      var raw = localStorage.getItem("wuhan_almanac_cfg_v1");
+      if (raw) {
+        var obj = JSON.parse(raw);
+        for (var k in def) {
+          if (obj[k] !== undefined) def[k] = obj[k];
+        }
+      }
+    } catch (e) {}
+    return def;
+  }
+
+  function saveSettings() {
+    try { localStorage.setItem("wuhan_almanac_cfg_v1", JSON.stringify(state.settings)); } catch (e) {}
+  }
+
+  function loadCachedWx() {
+    try {
+      var raw = localStorage.getItem("wuhan_almanac_wx_v1");
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveCachedWx(wx) {
+    try { localStorage.setItem("wuhan_almanac_wx_v1", JSON.stringify(wx)); } catch (e) {}
+  }
+
+  function loadDailyKeel(d) {
+    var key = "wuhan_almanac_keel_" + dateKey(d);
+    var def = { water: 0, move: false, craft: false, sleep: false, sounding: "cruise" };
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        for (var k in def) { if (obj[k] !== undefined) def[k] = obj[k]; }
+      }
+    } catch (e) {}
+    return def;
+  }
+
+  function saveDailyKeel(d, data) {
+    try { localStorage.setItem("wuhan_almanac_keel_" + dateKey(d), JSON.stringify(data)); } catch (e) {}
+  }
+
+  /* ==================== ASTRONOMICAL CALCULATIONS ==================== */
+
+  function toJD(date) {
+    return date.getTime() / 86400000 + 2440587.5;
+  }
+
+  function solarPosition(date) {
+    var jd = toJD(date);
+    var d = jd - 2451545.0;
+    var L0 = norm360(280.46646 + 0.98564736 * d);
+    var M = norm360(357.52911 + 0.98560028 * d);
+    var Mr = M * RAD;
+    var C = (1.914602 - 0.000004817 * d / 365.25) * Math.sin(Mr)
+          + 0.019993 * Math.sin(2 * Mr)
+          + 0.000289 * Math.sin(3 * Mr);
+    var lambda = norm360(L0 + C);
+    var eps = (23.43929 - 0.00000036 * d) * RAD;
+    var lamR = lambda * RAD;
+    var dec = Math.asin(Math.sin(eps) * Math.sin(lamR));
+    var ra = norm360(Math.atan2(Math.cos(eps) * Math.sin(lamR), Math.cos(lamR)) * DEG);
+    var diff = L0 - ra;
+    if (diff > 180) diff -= 360;
+    if (diff < -180) diff += 360;
+    var eotMin = 4 * diff;
+    return { jd: jd, lambda: lambda, dec: dec, eotMin: eotMin };
+  }
+
+  function wuhanSunTimes(date) {
+    // Compute at local solar noon (12:00 UTC+8)
+    var noonUtc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 4, 0, 0));
+    var sp = solarPosition(noonUtc);
+    var latR = WUHAN_LAT * RAD;
+    var h0 = -0.833 * RAD;
+    var cosH = (Math.sin(h0) - Math.sin(latR) * Math.sin(sp.dec)) / (Math.cos(latR) * Math.cos(sp.dec));
+    cosH = Math.max(-1, Math.min(1, cosH));
+    var Hdeg = Math.acos(cosH) * DEG;
+    var noonMin = 720 - 4 * WUHAN_LON - sp.eotMin + TZ_OFFSET * 60;
+    var riseMin = noonMin - 4 * Hdeg;
+    var setMin = noonMin + 4 * Hdeg;
+    var daylightMin = setMin - riseMin;
+    var maxAltDeg = 90 - Math.abs(WUHAN_LAT - sp.dec * DEG);
+
+    // Current local time in Wuhan (minutes from midnight UTC+8)
+    var wuhanMs = date.getTime() + TZ_OFFSET * 3600000;
+    var wuhanD = new Date(wuhanMs);
+    var nowMin = wuhanD.getUTCHours() * 60 + wuhanD.getUTCMinutes() + wuhanD.getUTCSeconds() / 60;
+    var haDeg = (nowMin - noonMin) / 4;
+    var sinAlt = Math.sin(latR) * Math.sin(sp.dec) + Math.cos(latR) * Math.cos(sp.dec) * Math.cos(haDeg * RAD);
+    var curAltDeg = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * DEG;
+
+    return {
+      riseMin: riseMin,
+      noonMin: noonMin,
+      setMin: setMin,
+      daylightMin: daylightMin,
+      maxAltDeg: maxAltDeg,
+      nowMin: nowMin,
+      curAltDeg: curAltDeg,
+      lambda: sp.lambda
+    };
+  }
+
+  function minsToHHMM(m) {
+    var total = Math.round(((m % 1440) + 1440) % 1440);
+    return pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
+  }
+
+  function moonInfo(date) {
+    var jd = toJD(date);
+    var synodic = 29.53058867;
+    var epoch = 2451550.2597; // 2000-01-06 18:14 UTC New Moon
+    var age = ((jd - epoch) % synodic + synodic) % synodic;
+    var phase = age / synodic; // 0=new, 0.25=first quarter, 0.5=full, 0.75=last quarter
+    var illum = Math.round((1 - Math.cos(2 * Math.PI * phase)) / 2 * 100);
+    var name = "残月";
+    if (age < 1.2 || age > 28.3) name = "朔月";
+    else if (age < 6.4) name = "娥眉月";
+    else if (age < 8.4) name = "上弦月";
+    else if (age < 13.8) name = "盈凸月";
+    else if (age < 15.8) name = "望月";
+    else if (age < 21.1) name = "亏凸月";
+    else if (age < 23.1) name = "下弦月";
+    else name = "残月";
+    return { age: age, phase: phase, illum: illum, name: name };
+  }
+
+  function getSolarTermInfo(date) {
+    var noonUtc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 4, 0, 0));
+    var lam = solarPosition(noonUtc).lambda;
+    var idx = Math.floor(lam / 15) % 24;
+    var within = lam - idx * 15;
+    var pIdx = Math.min(2, Math.floor(within / 5));
+    var pLabels = ["初候", "二候", "三候"];
+
+    var nextIdx = (idx + 1) % 24;
+    var daysToNext = 1;
+    var nextDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    for (var step = 1; step <= 20; step++) {
+      var probeUtc = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate() + step, 4, 0, 0));
+      var pLam = solarPosition(probeUtc).lambda;
+      var pTerm = Math.floor(pLam / 15) % 24;
+      if (pTerm === nextIdx) {
+        daysToNext = step;
+        nextDate = new Date(date.getFullYear(), date.getMonth(), date.getDate() + step);
+        break;
+      }
+    }
+    return {
+      idx: idx,
+      name: SOLAR_TERMS[idx].name,
+      pentadOrder: pLabels[pIdx],
+      pentadName: SOLAR_TERMS[idx].p[pIdx],
+      nextName: SOLAR_TERMS[nextIdx].name,
+      daysToNext: daysToNext,
+      nextDate: nextDate,
+      lambda: lam
+    };
+  }
+
+  function getMonthSolarTermDays(year, month) {
+    var map = {};
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+    var prevIdx = Math.floor(solarPosition(new Date(Date.UTC(year, month, 0, 4, 0, 0))).lambda / 15) % 24;
+    for (var d = 1; d <= daysInMonth; d++) {
+      var idx = Math.floor(solarPosition(new Date(Date.UTC(year, month, d, 4, 0, 0))).lambda / 15) % 24;
+      if (idx !== prevIdx) {
+        map[d] = SOLAR_TERMS[idx].name;
+      }
+      prevIdx = idx;
+    }
+    return map;
+  }
+
+  /* ==================== LUNAR CALENDAR (1900–2100) ==================== */
+
+  function lunarYearDays(y) {
+    var sum = 348;
+    var info = LUNAR_INFO[y - 1900];
+    for (var m = 0x8000; m > 0x8; m >>= 1) {
+      sum += (info & m) ? 1 : 0;
+    }
+    return sum + leapDays(y);
+  }
+  function leapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }
+  function leapDays(y) {
+    if (!leapMonth(y)) return 0;
+    return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29;
+  }
+  function monthDays(y, m) {
+    return (LUNAR_INFO[y - 1900] & (0x10000 >> m)) ? 30 : 29;
+  }
+
+  function solarToLunar(date) {
+    var base = Date.UTC(1900, 0, 31);
+    var target = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+    var offset = Math.floor((target - base) / 86400000);
+    var year = 1900;
+    var temp = 0;
+    for (year = 1900; year < 2100 && offset > 0; year++) {
+      temp = lunarYearDays(year);
+      if (offset < temp) break;
+      offset -= temp;
+    }
+    var leap = leapMonth(year);
+    var isLeap = false;
+    var month = 1;
+    for (month = 1; month < 13 && offset > 0; month++) {
+      if (leap > 0 && month === leap + 1 && !isLeap) {
+        --month;
+        isLeap = true;
+        temp = leapDays(year);
+      } else {
+        temp = monthDays(year, month);
+      }
+      if (isLeap && month === leap + 1) isLeap = false;
+      if (offset < temp) break;
+      offset -= temp;
+    }
+    if (offset === 0 && leap > 0 && month === leap + 1) {
+      if (isLeap) isLeap = false;
+      else { isLeap = true; --month; }
+    }
+    var day = offset + 1;
+    var gz = STEMS.charAt((year - 4) % 10) + BRANCHES.charAt((year - 4) % 12);
+    var mStr = (isLeap ? "闰" : "") + LUNAR_MONTHS[month - 1] + "月";
+    var dStr = LUNAR_DAYS[day - 1] || "";
+    var isChuxi = (!isLeap && month === 12 && day === monthDays(year, 12));
+    return {
+      year: year,
+      month: month,
+      day: day,
+      isLeap: isLeap,
+      gz: gz,
+      text: gz + "年 · " + mStr + dStr,
+      shortText: mStr + dStr,
+      isChuxi: isChuxi
+    };
+  }
+
+  function findNextLunarFestival(date) {
+    var checks = [
+      { m: 1, d: 1, name: "春节" },
+      { m: 1, d: 15, name: "元宵" },
+      { m: 5, d: 5, name: "端午" },
+      { m: 8, d: 15, name: "中秋" },
+      { m: 9, d: 9, name: "重阳" }
+    ];
+    for (var step = 0; step <= 370; step++) {
+      var probe = new Date(date.getFullYear(), date.getMonth(), date.getDate() + step);
+      var lu = solarToLunar(probe);
+      if (lu.isChuxi && step > 0) {
+        return { name: "除夕", days: step, date: probe };
+      }
+      if (!lu.isLeap) {
+        for (var i = 0; i < checks.length; i++) {
+          if (lu.month === checks[i].m && lu.day === checks[i].d) {
+            return { name: checks[i].name, days: step, date: probe };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /* ==================== SVG COPPERPLATE RENDERERS ==================== */
+
+  function renderAstrolabe(date, sun, moon) {
+    var W = 320, H = 194;
+    var cx = 120, cy = 136, R = 96;
+
+    // Solar arc progression along semi-circle (left=sunrise, top=noon, right=sunset)
+    var dayFrac = (sun.nowMin - sun.riseMin) / Math.max(1, sun.setMin - sun.riseMin);
+    var aboveHorizon = dayFrac >= 0 && dayFrac <= 1;
+
+    // Altitude-scaled peak height of today's sun path (winter ~36° low, summer ~83° high)
+    var peakScale = Math.max(0.38, Math.min(0.95, sun.maxAltDeg / 90));
+    var arcRx = R * 0.85;
+    var arcRy = R * peakScale;
+
+    var sunTheta = aboveHorizon
+      ? Math.PI * (1 - dayFrac)
+      : (dayFrac > 1 ? -Math.min(0.24, (dayFrac - 1) * 0.4) * Math.PI : Math.PI + Math.min(0.24, -dayFrac * 0.4) * Math.PI);
+
+    var sunX = cx + arcRx * Math.cos(sunTheta);
+    var sunY = cy - arcRy * Math.sin(sunTheta);
+
+    // Sun icon
+    var sunMarkup = "";
+    if (aboveHorizon) {
+      var rays = "";
+      for (var r = 0; r < 12; r++) {
+        var ang = r * 30 * RAD;
+        var x1 = sunX + 8.5 * Math.cos(ang), y1 = sunY + 8.5 * Math.sin(ang);
+        var x2 = sunX + (r % 2 === 0 ? 13 : 11) * Math.cos(ang);
+        var y2 = sunY + (r % 2 === 0 ? 13 : 11) * Math.sin(ang);
+        rays += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="var(--ink)" stroke-width="1.1"/>';
+      }
+      sunMarkup = rays +
+        '<circle cx="' + sunX.toFixed(1) + '" cy="' + sunY.toFixed(1) + '" r="6.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<circle cx="' + sunX.toFixed(1) + '" cy="' + sunY.toFixed(1) + '" r="2.6" fill="var(--ink)"/>';
+    } else {
+      var clampedX = Math.max(cx - arcRx + 4, Math.min(cx + arcRx - 4, sunX));
+      var clampedY = Math.min(cy + 14, Math.max(cy + 10, sunY));
+      sunMarkup =
+        '<circle cx="' + clampedX.toFixed(1) + '" cy="' + clampedY.toFixed(1) + '" r="5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="2 1.5"/>' +
+        '<circle cx="' + clampedX.toFixed(1) + '" cy="' + clampedY.toFixed(1) + '" r="1.5" fill="var(--ink)"/>';
+    }
+
+    // Engraved Moon Phase Medallion (right side of plate)
+    var mx = 276, my = 72, mr = 26;
+    var moonSvg = renderMoonDisc(mx, my, mr, moon.phase);
+
+    // Degree ticks around outer dome
+    var ticks = "";
+    for (var deg = 0; deg <= 180; deg += 15) {
+      var rad = deg * RAD;
+      var inner = (deg % 30 === 0) ? R - 6 : R - 3;
+      var tx1 = cx + inner * Math.cos(rad), ty1 = cy - inner * Math.sin(rad);
+      var tx2 = cx + R * Math.cos(rad), ty2 = cy - R * Math.sin(rad);
+      ticks += '<line x1="' + tx1.toFixed(1) + '" y1="' + ty1.toFixed(1) + '" x2="' + tx2.toFixed(1) + '" y2="' + ty2.toFixed(1) + '" stroke="var(--ink)" stroke-width="' + (deg % 30 === 0 ? "1.1" : "0.6") + '"/>';
+    }
+
+    // Elapsed daytime arc highlight
+    var elapsedPath = "";
+    if (aboveHorizon && dayFrac > 0.01) {
+      var startX = cx - arcRx, startY = cy;
+      elapsedPath = '<path d="M ' + startX.toFixed(1) + ' ' + startY.toFixed(1) +
+        ' A ' + arcRx.toFixed(1) + ' ' + arcRy.toFixed(1) + ' 0 0 1 ' + sunX.toFixed(1) + ' ' + sunY.toFixed(1) +
+        '" fill="none" stroke="var(--ink)" stroke-width="2.4"/>';
+    }
+
+    var riseStr = (state.wx.daily && state.wx.daily[0] && state.wx.daily[0].sunrise) || minsToHHMM(sun.riseMin);
+    var setStr = (state.wx.daily && state.wx.daily[0] && state.wx.daily[0].sunset) || minsToHHMM(sun.setMin);
+    var noonStr = minsToHHMM(sun.noonMin);
+
+    var svg =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
+      // Outer astrolabe dome
+      '<path d="M ' + (cx - R) + ' ' + cy + ' A ' + R + ' ' + R + ' 0 0 1 ' + (cx + R) + ' ' + cy + '" fill="none" stroke="var(--ink)" stroke-width="1.4"/>' +
+      '<path d="M ' + (cx - R * 0.66) + ' ' + cy + ' A ' + (R * 0.66) + ' ' + (R * 0.66) + ' 0 0 1 ' + (cx + R * 0.66) + ' ' + cy + '" fill="none" stroke="var(--ink3)" stroke-width="0.6" stroke-dasharray="2 3"/>' +
+      '<path d="M ' + (cx - R * 0.33) + ' ' + cy + ' A ' + (R * 0.33) + ' ' + (R * 0.33) + ' 0 0 1 ' + (cx + R * 0.33) + ' ' + cy + '" fill="none" stroke="var(--ink3)" stroke-width="0.6" stroke-dasharray="2 3"/>' +
+      // Meridian vertical axis
+      '<line x1="' + cx + '" y1="' + (cy - R - 4) + '" x2="' + cx + '" y2="' + (cy + 38) + '" stroke="var(--ink3)" stroke-width="0.7" stroke-dasharray="2 2"/>' +
+      ticks +
+      // Today's solar path arc (dashed full + solid elapsed)
+      '<path d="M ' + (cx - arcRx).toFixed(1) + ' ' + cy + ' A ' + arcRx.toFixed(1) + ' ' + arcRy.toFixed(1) + ' 0 0 1 ' + (cx + arcRx).toFixed(1) + ' ' + cy + '" fill="none" stroke="var(--ink)" stroke-width="1.1" stroke-dasharray="3 2.5"/>' +
+      elapsedPath +
+      // Below horizon hatched Yangtze river twilight band
+      '<rect x="10" y="' + cy + '" width="' + (cx + R - 2) + '" height="34" fill="url(#wave-yangtze)" opacity="0.9"/>' +
+      '<rect x="10" y="' + cy + '" width="' + (cx + R - 2) + '" height="11" fill="url(#hatch-diag)" opacity="0.35"/>' +
+      '<line x1="8" y1="' + cy + '" x2="' + (cx + R + 12) + '" y2="' + cy + '" stroke="var(--ink)" stroke-width="1.8"/>' +
+      // Sunrise & Sunset diamond pins
+      '<polygon points="' + (cx - arcRx) + ',' + (cy - 4) + ' ' + (cx - arcRx + 3.5) + ',' + cy + ' ' + (cx - arcRx) + ',' + (cy + 4) + ' ' + (cx - arcRx - 3.5) + ',' + cy + '" fill="var(--ink)"/>' +
+      '<polygon points="' + (cx + arcRx) + ',' + (cy - 4) + ' ' + (cx + arcRx + 3.5) + ',' + cy + ' ' + (cx + arcRx) + ',' + (cy + 4) + ' ' + (cx + arcRx - 3.5) + ',' + cy + '" fill="var(--ink)"/>' +
+      // Labels for dome
+      '<text x="' + cx + '" y="' + (cy - R - 8) + '" text-anchor="middle" font-size="8.5" fill="var(--ink)" font-weight="700">南 · 午 (日中 ' + noonStr + ' · ' + Math.round(sun.maxAltDeg) + '°)</text>' +
+      '<text x="' + (cx - R + 2) + '" y="' + (cy - 5) + '" text-anchor="start" font-size="8" fill="var(--ink2)">东·卯</text>' +
+      '<text x="' + (cx + R - 2) + '" y="' + (cy - 5) + '" text-anchor="end" font-size="8" fill="var(--ink2)">西·酉</text>' +
+      '<text x="' + (cx - arcRx + 14) + '" y="' + (cy + 29) + '" text-anchor="middle" font-size="9" font-weight="900" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="3">日出 ' + riseStr + '</text>' +
+      '<text x="' + (cx + arcRx - 14) + '" y="' + (cy + 29) + '" text-anchor="middle" font-size="9" font-weight="900" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="3">日落 ' + setStr + '</text>' +
+      '<text x="' + cx + '" y="' + (cy + 48) + '" text-anchor="middle" font-size="8" fill="var(--ink3)" font-family="var(--mono)">SOL ALT ' + (sun.curAltDeg >= 0 ? "+" : "") + sun.curAltDeg.toFixed(1) + '° · λ ' + sun.lambda.toFixed(1) + '°</text>' +
+      sunMarkup +
+      // Right-hand Moon Medallion frame
+      '<rect x="238" y="16" width="76" height="162" fill="none" stroke="var(--ink)" stroke-width="1"/>' +
+      '<line x1="238" y1="33" x2="314" y2="33" stroke="var(--ink)" stroke-width="0.8"/>' +
+      '<text x="276" y="28" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--ink)">太阴 · 月相</text>' +
+      moonSvg +
+      '<text x="276" y="118" text-anchor="middle" font-size="11" font-weight="900" fill="var(--ink)">' + moon.name + '</text>' +
+      '<text x="276" y="136" text-anchor="middle" font-size="8.5" font-family="var(--mono)" fill="var(--ink2)">月龄 ' + moon.age.toFixed(1) + 'd</text>' +
+      '<text x="276" y="150" text-anchor="middle" font-size="8.5" font-family="var(--mono)" fill="var(--ink2)">明面 ' + moon.illum + '%</text>' +
+      '<line x1="248" y1="159" x2="304" y2="159" stroke="var(--ink3)" stroke-width="0.6"/>' +
+      '<text x="276" y="172" text-anchor="middle" font-size="7.5" fill="var(--ink3)">两江潮信</text>' +
+      '</svg>';
+
+    document.getElementById("astro-box").innerHTML = svg;
+  }
+
+  function renderMoonDisc(cx, cy, r, phase) {
+    // phase: 0=new, 0.25=first quarter (right lit), 0.5=full, 0.75=last quarter (left lit)
+    var k = Math.cos(2 * Math.PI * phase); // 1 at new, 0 at quarter, -1 at full
+    var rx = Math.abs(k) * r;
+    var waxing = phase < 0.5;
+    // Build dark hemisphere path so we fill it with copperplate cross-hatching
+    var darkPath = "";
+    if (phase < 0.015 || phase > 0.985) {
+      // Full dark (New Moon)
+      darkPath = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#hatch-cross)"/>';
+    } else if (Math.abs(phase - 0.5) < 0.015) {
+      // Full Moon (no dark path)
+      darkPath = "";
+    } else {
+      var topY = cy - r, botY = cy + r;
+      if (waxing) {
+        // Dark is on the LEFT side: left semicircle from top to bottom (sweep 0), then terminator back to top
+        var sweepTerm = k > 0 ? 1 : 0;
+        darkPath = '<path d="M ' + cx + ' ' + topY +
+          ' A ' + r + ' ' + r + ' 0 0 0 ' + cx + ' ' + botY +
+          ' A ' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + sweepTerm + ' ' + cx + ' ' + topY +
+          ' Z" fill="url(#hatch-cross)"/>';
+      } else {
+        // Waning: Dark is on the RIGHT side: right semicircle from top to bottom (sweep 1), then terminator back to top
+        var sweepTermW = k > 0 ? 0 : 1;
+        darkPath = '<path d="M ' + cx + ' ' + topY +
+          ' A ' + r + ' ' + r + ' 0 0 1 ' + cx + ' ' + botY +
+          ' A ' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + sweepTermW + ' ' + cx + ' ' + topY +
+          ' Z" fill="url(#hatch-cross)"/>';
+      }
+    }
+    return (
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 3) + '" fill="none" stroke="var(--ink3)" stroke-width="0.6" stroke-dasharray="1.5 2"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/>' +
+      // Subtle lunar mare craters on paper face
+      '<circle cx="' + (cx - 7) + '" cy="' + (cy - 6) + '" r="4.5" fill="none" stroke="var(--ink3)" stroke-width="0.5"/>' +
+      '<circle cx="' + (cx + 6) + '" cy="' + (cy + 5) + '" r="6" fill="none" stroke="var(--ink3)" stroke-width="0.45"/>' +
+      '<circle cx="' + (cx - 2) + '" cy="' + (cy + 10) + '" r="3" fill="none" stroke="var(--ink3)" stroke-width="0.45"/>' +
+      darkPath +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--ink)" stroke-width="1.3"/>'
+    );
+  }
+
+  function renderAnnualRingBar(date) {
+    var year = date.getFullYear();
+    var start = new Date(year, 0, 1);
+    var end = new Date(year + 1, 0, 1);
+    var totalDays = Math.round((end - start) / 86400000);
+    var dayOfYear = Math.floor((date - start) / 86400000) + 1;
+    var pct = Math.max(0.003, Math.min(1, dayOfYear / totalDays));
+    var weekNo = Math.ceil((dayOfYear + ((start.getDay() + 6) % 7)) / 7);
+    var ringNum = Math.max(1, year - 2026);
+
+    document.getElementById("ring-title").innerHTML = "<b>心材 · " + year + " 年轮</b> 第 " + ringNum + " 环";
+    document.getElementById("ring-stat").textContent = "第 " + dayOfYear + "/" + totalDays + " 日 · W" + pad2(weekNo);
+
+    var W = 310, H = 22;
+    var barX = 2, barY = 7, barW = 306, barH = 9;
+    var fillW = Math.max(3, barW * pct);
+    var ticks = "";
+    var seasons = [
+      { pos: 0.09, lbl: "春" },
+      { pos: 0.34, lbl: "夏" },
+      { pos: 0.59, lbl: "秋" },
+      { pos: 0.84, lbl: "冬" }
+    ];
+    for (var i = 1; i < 24; i++) {
+      var tx = barX + (barW * i / 24);
+      var major = (i % 6 === 0);
+      ticks += '<line x1="' + tx.toFixed(1) + '" y1="' + barY + '" x2="' + tx.toFixed(1) + '" y2="' + (barY + (major ? barH : 4)) + '" stroke="var(--ink)" stroke-width="' + (major ? "1" : "0.5") + '"/>';
+    }
+    var sTxt = "";
+    for (var j = 0; j < seasons.length; j++) {
+      sTxt += '<text x="' + (barX + barW * seasons[j].pos).toFixed(1) + '" y="' + (H - 0.5) + '" font-size="6.5" fill="var(--ink3)">' + seasons[j].lbl + '</text>';
+    }
+    var ptrX = barX + fillW;
+    var svg =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;max-height:26px;display:block">' +
+      '<rect x="' + barX + '" y="' + barY + '" width="' + barW + '" height="' + barH + '" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/>' +
+      '<rect x="' + barX + '" y="' + barY + '" width="' + fillW.toFixed(1) + '" height="' + barH + '" fill="url(#hatch-dense)"/>' +
+      ticks +
+      '<polygon points="' + ptrX.toFixed(1) + ',6 ' + (ptrX - 3.5).toFixed(1) + ',1 ' + (ptrX + 3.5).toFixed(1) + ',1" fill="var(--ink)"/>' +
+      sTxt +
+      '</svg>';
+    document.getElementById("ring-svg-box").innerHTML = svg;
+  }
+
+  function weatherWoodcutSvg(code) {
+    // Copperplate woodcut weather glyphs
+    if (code === 0 || code === 1) {
+      return '<svg viewBox="0 0 40 40">' +
+        '<g stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round">' +
+        '<line x1="20" y1="3" x2="20" y2="8"/><line x1="20" y1="32" x2="20" y2="37"/>' +
+        '<line x1="3" y1="20" x2="8" y2="20"/><line x1="32" y1="20" x2="37" y2="20"/>' +
+        '<line x1="8" y1="8" x2="11.5" y2="11.5"/><line x1="28.5" y1="28.5" x2="32" y2="32"/>' +
+        '<line x1="32" y1="8" x2="28.5" y2="11.5"/><line x1="11.5" y1="28.5" x2="8" y2="32"/>' +
+        '</g>' +
+        '<circle cx="20" cy="20" r="8.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<circle cx="20" cy="20" r="4" fill="url(#stipple)" stroke="var(--ink)" stroke-width="0.9"/>' +
+        '</svg>';
+    }
+    if (code === 2) {
+      return '<svg viewBox="0 0 40 40">' +
+        '<circle cx="15" cy="14" r="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.4"/>' +
+        '<path d="M15,4 V6 M5,14 H7 M8,7 L9.5,8.5 M22,7 L20.5,8.5" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<path d="M11,30 H31 A6,6 0 0 0 31,18 A8,8 0 0 0 15.5,16.5 A6.5,6.5 0 0 0 11,30 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>' +
+        '<path d="M13,28 H29" stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="2 2"/>' +
+        '</svg>';
+    }
+    if (code === 3) {
+      return '<svg viewBox="0 0 40 40">' +
+        '<path d="M9,29 H31 A6.5,6.5 0 0 0 31,16 A9,9 0 0 0 14,14 A7,7 0 0 0 9,29 Z" fill="url(#stipple)" stroke="var(--ink)" stroke-width="1.7"/>' +
+        '<path d="M6,32 H26" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '</svg>';
+    }
+    if (code === 45 || code === 48) {
+      return '<svg viewBox="0 0 40 40">' +
+        '<g stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round">' +
+        '<line x1="6" y1="12" x2="34" y2="12"/><line x1="10" y1="18" x2="32" y2="18"/>' +
+        '<line x1="5" y1="24" x2="29" y2="24"/><line x1="11" y1="30" x2="35" y2="30"/>' +
+        '</g></svg>';
+    }
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) {
+      return '<svg viewBox="0 0 40 40">' +
+        '<path d="M9,23 H31 A5.5,5.5 0 0 0 31,12 A7.5,7.5 0 0 0 16,10 A6,6 0 0 0 9,23 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/>' +
+        '<g stroke="var(--ink)" stroke-width="1.3">' +
+        '<path d="M13,28 V34 M10.5,31 H15.5"/><path d="M21,29 V35 M18.5,32 H23.5"/><path d="M29,28 V34 M26.5,31 H31.5"/>' +
+        '</g></svg>';
+    }
+    if (code >= 95) {
+      return '<svg viewBox="0 0 40 40">' +
+        '<path d="M9,22 H31 A5.5,5.5 0 0 0 31,11 A7.5,7.5 0 0 0 16,9 A6,6 0 0 0 9,22 Z" fill="url(#hatch-diag)" stroke="var(--ink)" stroke-width="1.6"/>' +
+        '<polygon points="21,22 15,31 20,31 18,38 26,28 21,28" fill="var(--ink)"/>' +
+        '</svg>';
+    }
+    // Rain default
+    return '<svg viewBox="0 0 40 40">' +
+      '<path d="M9,23 H31 A5.5,5.5 0 0 0 31,12 A7.5,7.5 0 0 0 16,10 A6,6 0 0 0 9,23 Z" fill="url(#stipple)" stroke="var(--ink)" stroke-width="1.6"/>' +
+      '<g stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round">' +
+      '<line x1="13" y1="27" x2="10" y2="35"/><line x1="20" y1="27" x2="17" y2="35"/><line x1="27" y1="27" x2="24" y2="35"/>' +
+      '</g></svg>';
+  }
+
+  function renderWindRose(deg) {
+    var rot = Number(deg) || 0;
+    return '<svg viewBox="0 0 36 36">' +
+      '<circle cx="18" cy="18" r="15" fill="none" stroke="var(--ink)" stroke-width="1.1"/>' +
+      '<circle cx="18" cy="18" r="12" fill="none" stroke="var(--ink3)" stroke-width="0.5" stroke-dasharray="1.5 2"/>' +
+      '<text x="18" y="8" text-anchor="middle" font-size="6.5" font-weight="900" fill="var(--ink)">北</text>' +
+      '<text x="18" y="33" text-anchor="middle" font-size="6" fill="var(--ink3)">南</text>' +
+      '<text x="31" y="20" text-anchor="middle" font-size="6" fill="var(--ink3)">东</text>' +
+      '<text x="5" y="20" text-anchor="middle" font-size="6" fill="var(--ink3)">西</text>' +
+      '<g transform="rotate(' + rot + ' 18 18)">' +
+      '<polygon points="18,7 21,19 18,16.5 15,19" fill="var(--ink)"/>' +
+      '<line x1="18" y1="16.5" x2="18" y2="26" stroke="var(--ink)" stroke-width="1.1"/>' +
+      '</g></svg>';
+  }
+
+  function renderWeatherPlate(date) {
+    var wx = state.wx || DEFAULT_WX;
+    var c = wx.current || DEFAULT_WX.current;
+    var d0 = (wx.daily && wx.daily[0]) || DEFAULT_WX.daily[0];
+
+    document.getElementById("wx-src-lbl").textContent = wx.source === "live" ? "武汉实况" : "离线推算";
+    document.getElementById("wx-icon").innerHTML = weatherWoodcutSvg(c.code);
+    document.getElementById("wx-temp").textContent = (c.temp != null ? c.temp : "—") + "°";
+    document.getElementById("wx-cond").textContent = c.condition || "多云";
+    document.getElementById("wx-hl").textContent = (d0.low != null ? d0.low : "—") + "° / " + (d0.high != null ? d0.high : "—") + "° · 体感 " + (c.feelsLike != null ? c.feelsLike : "—") + "°";
+    document.getElementById("wx-hum").textContent = "湿度 " + (c.humidity != null ? c.humidity : "—") + "% · " + (c.pressure != null ? c.pressure : "—") + " hPa";
+
+    var aqiEl = document.getElementById("wx-aqi");
+    if (wx.air && wx.air.aqi != null) {
+      aqiEl.textContent = "AQI " + wx.air.aqi + " " + wx.air.levelText;
+    } else {
+      aqiEl.textContent = "AQI —";
+    }
+
+    document.getElementById("wx-cue").textContent = c.cue || DEFAULT_WX.current.cue;
+    document.getElementById("wind-rose").innerHTML = renderWindRose(c.windDirDeg);
+    document.getElementById("wind-txt").innerHTML =
+      "<b>" + (c.windDirText || "静风") + "</b><br><span class='mono'>" + (c.windSpeedKmh != null ? c.windSpeedKmh : 0) + " km/h</span>";
+
+    // 24h Copperplate Thermogram + Rain Probability Hatching SVG
+    var hrs = (wx.hourly && wx.hourly.length >= 4) ? wx.hourly : DEFAULT_WX.hourly;
+    var W = 270, H = 96;
+    var padL = 16, padR = 16, padT = 20, padB = 20;
+    var chartW = W - padL - padR;
+    var chartH = H - padT - padB;
+
+    var minT = 999, maxT = -999;
+    for (var i = 0; i < hrs.length; i++) {
+      if (hrs[i].temp < minT) minT = hrs[i].temp;
+      if (hrs[i].temp > maxT) maxT = hrs[i].temp;
+    }
+    if (maxT - minT < 4) { maxT += 2; minT -= 2; }
+
+    var pts = [];
+    var bars = "";
+    var labels = "";
+    var dots = "";
+    for (var k = 0; k < hrs.length; k++) {
+      var x = padL + (chartW * k / Math.max(1, hrs.length - 1));
+      var y = padT + chartH * (1 - (hrs[k].temp - minT) / (maxT - minT));
+      pts.push(x.toFixed(1) + "," + y.toFixed(1));
+      // Rain bar (hatched)
+      var pop = Math.max(0, Math.min(100, hrs[k].pop || 0));
+      if (pop > 0) {
+        var bh = Math.max(2, (pop / 100) * (chartH * 0.55));
+        bars += '<rect x="' + (x - 7).toFixed(1) + '" y="' + (H - padB - bh).toFixed(1) + '" width="14" height="' + bh.toFixed(1) + '" fill="url(#hatch-diag)" stroke="var(--ink)" stroke-width="0.7"/>';
+        if (pop >= 30) {
+          bars += '<text x="' + x.toFixed(1) + '" y="' + (H - padB - bh - 2).toFixed(1) + '" text-anchor="middle" font-size="6.5" font-family="var(--mono)" fill="var(--ink3)">' + pop + '%</text>';
+        }
+      }
+      dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>';
+      labels += '<text x="' + x.toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="900" fill="var(--ink)">' + hrs[k].temp + '°</text>';
+      labels += '<text x="' + x.toFixed(1) + '" y="' + (H - 5) + '" text-anchor="middle" font-size="8" font-family="var(--mono)" fill="var(--ink2)">' + hrs[k].label + '</text>';
+    }
+
+    var chartSvg =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
+      '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="var(--ink)" stroke-width="1"/>' +
+      '<line x1="' + padL + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + padT + '" stroke="var(--ink3)" stroke-width="0.5" stroke-dasharray="2 3"/>' +
+      bars +
+      '<polyline points="' + pts.join(" ") + '" fill="none" stroke="var(--ink)" stroke-width="1.8"/>' +
+      dots + labels +
+      '<text x="' + padL + '" y="9" font-size="7" fill="var(--ink3)" font-family="var(--mono)">24H 气温曲线 · 斜纹为降水概率</text>' +
+      '</svg>';
+    document.getElementById("wx-chart").innerHTML = chartSvg;
+
+    // 4-day compact almanac forecast (days 1..4)
+    var days = (wx.daily && wx.daily.length >= 5) ? wx.daily.slice(1, 5) : DEFAULT_WX.daily.slice(1, 5);
+    var dHtml = "";
+    for (var j = 0; j < days.length; j++) {
+      var dd = new Date(date.getFullYear(), date.getMonth(), date.getDate() + j + 1);
+      var lbl = j === 0 ? "明日" : "周" + WEEKDAYS_ZH[dd.getDay()];
+      dHtml += '<div class="wx-day">' +
+        '<b>' + lbl + '</b>' +
+        '<div class="d-cond">' + (days[j].condition || "多云") + (days[j].pop >= 40 ? "·雨" : "") + '</div>' +
+        '<div class="d-rng">' + days[j].low + '°/' + days[j].high + '°</div>' +
+        '</div>';
+    }
+    document.getElementById("wx-days").innerHTML = dHtml;
+  }
+
+  /* ==================== BAND 3: TRI-ZONE CHRONOMETER ==================== */
+
+  function getZoneParts(date, timeZone, fallbackOffsetHours) {
+    try {
+      var fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      var parts = fmt.formatToParts(date);
+      var h = 0, m = 0;
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === "hour") h = parseInt(parts[i].value, 10) % 24;
+        if (parts[i].type === "minute") m = parseInt(parts[i].value, 10);
+      }
+      return { h: h, m: m };
+    } catch (e) {
+      var ms = date.getTime() + fallbackOffsetHours * 3600000;
+      var d = new Date(ms);
+      return { h: d.getUTCHours(), m: d.getUTCMinutes() };
+    }
+  }
+
+  function renderTriZone(date) {
+    var wh = getZoneParts(date, "Asia/Shanghai", 8);
+    var eu = getZoneParts(date, "Europe/Berlin", 1);
+    var us = getZoneParts(date, "America/New_York", -5);
+
+    // Offset relative to Wuhan in hours (-23..+23)
+    var euDiff = ((eu.h - wh.h) % 24 + 24) % 24;
+    if (euDiff > 12) euDiff -= 24;
+    var usDiff = ((us.h - wh.h) % 24 + 24) % 24;
+    if (usDiff > 12) usDiff -= 24;
+
+    var tracks = [
+      { label: "武汉 · BGC", diff: 0, now: pad2(wh.h) + ":" + pad2(wh.m), primary: true },
+      { label: "欧洲 · CET", diff: euDiff, now: pad2(eu.h) + ":" + pad2(eu.m), primary: false },
+      { label: "美东 · EST", diff: usDiff, now: pad2(us.h) + ":" + pad2(us.m), primary: false }
+    ];
+
+    var W = 580, H = 80;
+    var leftX = 76, rightW = 48;
+    var barW = W - leftX - rightW;
+    var cellW = barW / 24;
+    var rowH = 16;
+    var topY = 18;
+
+    var markup = "";
+
+    // Overlap bracket: 15:00–22:00 Wuhan <-> morning/afternoon Europe
+    var ovX1 = leftX + 15 * cellW;
+    var ovX2 = leftX + 22 * cellW;
+    markup += '<path d="M ' + ovX1.toFixed(1) + ' 15 V 10 H ' + ovX2.toFixed(1) + ' V 15" fill="none" stroke="var(--ink)" stroke-width="1.2"/>';
+    markup += '<text x="' + ((ovX1 + ovX2) / 2).toFixed(1) + '" y="8" text-anchor="middle" font-size="7.5" font-weight="900" fill="var(--ink)">欧亚协同窗 15–22h</text>';
+
+    for (var t = 0; t < tracks.length; t++) {
+      var tr = tracks[t];
+      var y = topY + t * (rowH + 4);
+      markup += '<text x="' + (leftX - 6) + '" y="' + (y + 11.5) + '" text-anchor="end" font-size="9" font-weight="' + (tr.primary ? "900" : "700") + '" fill="var(--ink)">' + tr.label + '</text>';
+      markup += '<text x="' + (leftX + barW + 6) + '" y="' + (y + 12) + '" text-anchor="start" font-size="10.5" font-weight="' + (tr.primary ? "900" : "700") + '" font-family="var(--mono)" fill="var(--ink)">' + tr.now + '</text>';
+
+      for (var hr = 0; hr < 24; hr++) {
+        var localHr = ((hr + tr.diff) % 24 + 24) % 24;
+        var cx = leftX + hr * cellW;
+        var isNight = (localHr < 7 || localHr >= 22);
+        var isWork = (localHr >= 9 && localHr < 18);
+        var fill = isNight ? "url(#hatch-diag)" : "var(--paper)";
+        markup += '<rect x="' + cx.toFixed(1) + '" y="' + y + '" width="' + cellW.toFixed(1) + '" height="' + rowH + '" fill="' + fill + '" stroke="var(--ink)" stroke-width="' + (isWork ? "0.95" : "0.45") + '"/>';
+        if (localHr % 3 === 0) {
+          markup += '<text x="' + (cx + cellW / 2).toFixed(1) + '" y="' + (y + 11) + '" text-anchor="middle" font-size="7.5" font-family="var(--mono)" font-weight="' + (localHr === 0 || localHr === 12 ? "900" : "700") + '" fill="var(--ink)" paint-order="stroke" stroke="var(--paper)" stroke-width="3">' + pad2(localHr) + '</text>';
+        }
+      }
+      if (tr.primary) {
+        markup += '<rect x="' + leftX + '" y="' + y + '" width="' + barW + '" height="' + rowH + '" fill="none" stroke="var(--ink)" stroke-width="1.4"/>';
+      }
+    }
+
+    // Current time vertical needle across all 3 tracks
+    var needleX = leftX + ((wh.h + wh.m / 60) / 24) * barW;
+    markup += '<line x1="' + needleX.toFixed(1) + '" y1="15" x2="' + needleX.toFixed(1) + '" y2="' + (H - 3) + '" stroke="var(--ink)" stroke-width="2"/>';
+    markup += '<polygon points="' + needleX.toFixed(1) + ',17 ' + (needleX - 3.5).toFixed(1) + ',12 ' + (needleX + 3.5).toFixed(1) + ',12" fill="var(--ink)"/>';
+
+    document.getElementById("tz-box").innerHTML =
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' + markup + '</svg>';
+    document.getElementById("tz-summary").textContent =
+      "斜纹为夜间 (22–07h) · 实框为工作时 (09–18h)";
+  }
+
+  /* ==================== BAND 4: CALENDAR & KEELBOOK ==================== */
+
+  function renderCalendarAndMilestones(date, term) {
+    var year = date.getFullYear();
+    var month = date.getMonth();
+    var today = date.getDate();
+    document.getElementById("cal-title").textContent = year + "年 " + (month + 1) + "月历表";
+
+    var firstDay = (new Date(year, month, 1).getDay() + 6) % 7; // Mon=0
+    var totalDays = new Date(year, month + 1, 0).getDate();
+    var termDays = getMonthSolarTermDays(year, month);
+
+    var html = "<tr><th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th></tr>";
+    var cells = [];
+    for (var i = 0; i < firstDay; i++) cells.push("<td></td>");
+    for (var d = 1; d <= totalDays; d++) {
+      var wd = new Date(year, month, d).getDay();
+      var cls = [];
+      if (d === today) cls.push("today");
+      else if (wd === 0 || wd === 6) cls.push("wknd");
+      if (termDays[d]) cls.push("has-term");
+      cells.push('<td class="' + cls.join(" ") + '">' + d + "</td>");
+    }
+    while (cells.length % 7 !== 0) cells.push("<td></td>");
+    for (var r = 0; r < cells.length; r += 7) {
+      html += "<tr>" + cells.slice(r, r + 7).join("") + "</tr>";
+    }
+    document.getElementById("cal-tbl").innerHTML = html;
+
+    // 3 Milestones
+    var rows = [];
+    rows.push({
+      k: "下节气 · " + term.nextName,
+      v: (term.daysToNext === 0 ? "今日" : term.daysToNext + "日后") + " (" + (term.nextDate.getMonth() + 1) + "/" + term.nextDate.getDate() + ")"
+    });
+
+    var fest = findNextLunarFestival(date);
+    if (fest) {
+      rows.push({
+        k: "岁时 · " + fest.name,
+        v: (fest.days === 0 ? "今日" : fest.days + "日后") + " (" + (fest.date.getMonth() + 1) + "/" + fest.date.getDate() + ")"
+      });
+    }
+
+    if (state.settings.msTitle && state.settings.msDate) {
+      var parts = state.settings.msDate.split("-");
+      if (parts.length === 3) {
+        var target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        var todayZero = new Date(year, month, today);
+        var diff = Math.round((target - todayZero) / 86400000);
+        var vStr = diff === 0 ? "就在今日" : (diff > 0 ? "还有 " + diff + "日" : "已过 " + Math.abs(diff) + "日");
+        rows.push({ k: "锚点 · " + state.settings.msTitle, v: vStr });
+      }
+    }
+
+    var mHtml = "";
+    for (var m = 0; m < rows.length; m++) {
+      mHtml += '<div class="ms-row"><span class="ms-k">' + esc(rows[m].k) + '</span><span class="ms-v">' + esc(rows[m].v) + '</span></div>';
+    }
+    document.getElementById("milestones").innerHTML = mHtml;
+  }
+
+  function waterIconSvg(count) {
+    // 4-quadrant engraved vessel square
+    var q1 = count >= 1 ? "var(--ink)" : "none";
+    var q2 = count >= 2 ? "var(--ink)" : "none";
+    var q3 = count >= 3 ? "var(--ink)" : "none";
+    var q4 = count >= 4 ? "var(--ink)" : "none";
+    var stroke = count >= 4 ? "var(--paper)" : "var(--ink)";
+    return '<svg viewBox="0 0 24 24">' +
+      '<rect x="2" y="2" width="9" height="9" fill="' + (count >= 4 ? "var(--paper)" : q1) + '" stroke="' + stroke + '" stroke-width="1.3"/>' +
+      '<rect x="13" y="2" width="9" height="9" fill="' + (count >= 4 ? "var(--paper)" : q2) + '" stroke="' + stroke + '" stroke-width="1.3"/>' +
+      '<rect x="2" y="13" width="9" height="9" fill="' + (count >= 4 ? "var(--paper)" : q3) + '" stroke="' + stroke + '" stroke-width="1.3"/>' +
+      '<rect x="13" y="13" width="9" height="9" fill="' + (count >= 4 ? "var(--paper)" : q4) + '" stroke="' + stroke + '" stroke-width="1.3"/>' +
+      '</svg>';
+  }
+
+  function checkIconSvg(done) {
+    var col = done ? "var(--paper)" : "var(--ink)";
+    return '<svg viewBox="0 0 24 24">' +
+      '<rect x="2.5" y="2.5" width="19" height="19" fill="none" stroke="' + col + '" stroke-width="1.6"/>' +
+      (done ? '<polyline points="6.5,12.5 10.5,16.5 17.5,8" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="square"/>' : '') +
+      '</svg>';
+  }
+
+  function renderKeelbook(date, sun) {
+    var k = loadDailyKeel(date);
+
+    // Sounding buttons
+    var sBtns = document.getElementById("sound-btns").querySelectorAll("button");
+    for (var i = 0; i < sBtns.length; i++) {
+      var sVal = sBtns[i].getAttribute("data-s");
+      sBtns[i].className = (k.sounding === sVal) ? "active" : "";
+    }
+
+    var tiles = [
+      {
+        id: "water",
+        name: "饮水 · 四刻",
+        sub: k.water + " / 4 杯 · 点按累加",
+        done: k.water >= 4,
+        ico: waterIconSvg(k.water)
+      },
+      {
+        id: "move",
+        name: "动身 · 江风",
+        sub: k.move ? "已动身舒展" : "散步或伸展 30m",
+        done: k.move,
+        ico: checkIconSvg(k.move)
+      },
+      {
+        id: "craft",
+        name: "留白 · 亲手",
+        sub: k.craft ? "已留给所爱之事" : "读书 · 写作 · 家人",
+        done: k.craft,
+        ico: checkIconSvg(k.craft)
+      },
+      {
+        id: "sleep",
+        name: "止键 · 早息",
+        sub: k.sleep ? "已按时收工" : "停止键无需确认",
+        done: k.sleep,
+        ico: checkIconSvg(k.sleep)
+      }
+    ];
+
+    var html = "";
+    for (var t = 0; t < tiles.length; t++) {
+      var item = tiles[t];
+      html += '<div class="k-tile' + (item.done ? " done" : "") + '" data-k="' + item.id + '">' +
+        '<div class="kt-txt"><span class="kt-name">' + item.name + '</span><span class="kt-sub">' + item.sub + '</span></div>' +
+        '<div class="kt-ico">' + item.ico + '</div>' +
+        '</div>';
+    }
+    document.getElementById("keel-grid").innerHTML = html;
+
+    // FX or Solar daylight strip
+    var fx = state.wx && state.wx.fx;
+    var fxEl = document.getElementById("fx-strip");
+    if (fx && fx.usdCny) {
+      fxEl.innerHTML =
+        '<span>USD/CNY <b>' + fx.usdCny.toFixed(2) + '</b></span>' +
+        '<span>EUR/CNY <b>' + (fx.eurCny ? fx.eurCny.toFixed(2) : "—") + '</b></span>' +
+        '<span>CNY/PHP <b>' + (fx.cnyPhp ? fx.cnyPhp.toFixed(2) : "—") + '</b></span>';
+    } else {
+      var dh = Math.floor(sun.daylightMin / 60);
+      var dm = Math.round(sun.daylightMin % 60);
+      fxEl.innerHTML =
+        '<span>江汉日照 <b>' + dh + 'h ' + pad2(dm) + 'm</b></span>' +
+        '<span>日中仰角 <b>' + sun.maxAltDeg.toFixed(1) + '°</b></span>';
+    }
+  }
+
+  /* ==================== BAND 5: BALLAST EPIGRAPH ==================== */
+
+  function renderEpigraph(date) {
+    var start = new Date(date.getFullYear(), 0, 1);
+    var doy = Math.floor((date - start) / 86400000);
+    var idx = (doy + state.epiOffset) % EPIGRAPHS.length;
+    var epi = EPIGRAPHS[idx];
+    document.getElementById("epi-zh").textContent = "「" + epi.zh + "」";
+    document.getElementById("epi-en").textContent = epi.en;
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"]/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[ch];
+    });
+  }
+
+  /* ==================== MASTER RENDER & LIFECYCLE ==================== */
+
+  function renderAll() {
+    var now = new Date();
+    var lunar = solarToLunar(now);
+    var term = getSolarTermInfo(now);
+    var sun = wuhanSunTimes(now);
+    var moon = moonInfo(now);
+
+    // Band 1: Masthead
+    document.getElementById("m-date").textContent =
+      (now.getMonth() + 1) + "月" + now.getDate() + "日 · 星期" + WEEKDAYS_ZH[now.getDay()];
+    document.getElementById("m-lunar").textContent =
+      lunar.text + " · " + term.pentadName;
+    document.getElementById("m-term").textContent = term.name + " · " + term.pentadOrder;
+    var whClock = getZoneParts(now, "Asia/Shanghai", 8);
+    document.getElementById("m-clock").textContent = pad2(whClock.h) + ":" + pad2(whClock.m);
+
+    // Daylight label
+    var dlH = Math.floor(sun.daylightMin / 60);
+    var dlM = Math.round(sun.daylightMin % 60);
+    document.getElementById("daylight-lbl").textContent = "昼长 " + dlH + "h" + pad2(dlM) + "m";
+
+    // Band 2
+    renderAstrolabe(now, sun, moon);
+    renderAnnualRingBar(now);
+    renderWeatherPlate(now);
+
+    // Band 3
+    renderTriZone(now);
+
+    // Band 4
+    renderCalendarAndMilestones(now, term);
+    renderKeelbook(now, sun);
+
+    // Band 5
+    renderEpigraph(now);
+
+    // Colophon status
+    var updStr = "离线历算";
+    if (state.wx && state.wx.updatedAt) {
+      var upD = new Date(state.wx.updatedAt);
+      var upP = getZoneParts(upD, "Asia/Shanghai", 8);
+      updStr = "实况 " + pad2(upP.h) + ":" + pad2(upP.m);
+    }
+    document.getElementById("col-left").textContent = "江汉历书 · PAPERWHITE 300PPI · " + updStr;
+    document.getElementById("col-right").textContent =
+      "15m 静默刷新 · 整点清屏 [" + (state.settings.autoFlash ? "开" : "关") + "]";
+
+    // Top-of-hour automatic anti-ghosting flash
+    if (state.settings.autoFlash && whClock.m === 0 && state.lastFlashHour !== whClock.h) {
+      state.lastFlashHour = whClock.h;
+      triggerFlash();
+    }
+  }
+
+  function triggerFlash() {
+    var layer = document.getElementById("flash-layer");
+    layer.style.background = state.settings.invert ? "#ffffff" : "#000000";
+    layer.style.display = "block";
+    setTimeout(function () {
+      layer.style.background = state.settings.invert ? "#000000" : "#ffffff";
+      setTimeout(function () {
+        layer.style.display = "none";
+      }, 170);
+    }, 260);
+  }
+
+  function applyVisualSettings() {
+    var scales = [92, 100, 108, 116];
+    var pct = scales[state.settings.scaleIdx % scales.length];
+    document.documentElement.style.fontSize = (16 * pct / 100).toFixed(2) + "px";
+    document.body.className = state.settings.invert ? "invert" : "";
+    document.getElementById("btn-invert").className = state.settings.invert ? "active" : "";
+  }
+
+  function syncViewportHeight() {
+    var h = window.innerHeight || document.documentElement.clientHeight || 800;
+    document.documentElement.style.setProperty("--app-h", h + "px");
+  }
+
+  /* ==================== NETWORK FETCH (/api/data + file:// fallback) ==================== */
+
+  function fetchLiveData() {
+    var isFile = (location.protocol === "file:");
+    if (!isFile) {
+      fetchJsonSimple("/api/data", function (ok, data) {
+        if (ok && data && data.source === "live") {
+          state.wx = data;
+          saveCachedWx(data);
+          renderAll();
+        } else {
+          fetchDirectOpenMeteo();
+        }
+      });
+    } else {
+      fetchDirectOpenMeteo();
+    }
+  }
+
+  function fetchDirectOpenMeteo() {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=30.5928&longitude=114.3055" +
+      "&current=temperature_2m,apparent_temperature,relative_humidity_2m,surface_pressure,weather_code,wind_speed_10m,wind_direction_10m" +
+      "&hourly=temperature_2m,precipitation_probability,weather_code" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max" +
+      "&timezone=Asia%2FShanghai&forecast_days=5";
+    fetchJsonSimple(url, function (ok, w) {
+      if (!ok || !w || !w.current) return;
+      var c = w.current;
+      var dy = w.daily || {};
+      var hr = w.hourly || {};
+      var condMap = {
+        0:"晴",1:"大部晴",2:"多云",3:"阴",45:"雾",48:"冻雾",
+        51:"微雨",53:"细雨",55:"密雨",61:"小雨",63:"中雨",65:"大雨",
+        71:"小雪",73:"中雪",75:"大雪",80:"小阵雨",81:"阵雨",82:"强阵雨",95:"雷阵雨"
+      };
+      var dirs = ["北","东北","东","东南","南","西南","西","西北"];
+      var dName = dirs[Math.floor((((c.wind_direction_10m || 0) % 360) + 360 + 22.5) / 45) % 8];
+      var bds = [1,6,12,20,29,39,50,62,75,89,103,118];
+      var lvl = 12;
+      for (var i = 0; i < bds.length; i++) { if ((c.wind_speed_10m || 0) < bds[i]) { lvl = i; break; } }
+
+      var todayStr = (dy.time && dy.time[0]) || "";
+      var tmrStr = (dy.time && dy.time[1]) || "";
+      var slots = [
+        [todayStr + "T03:00","03"],[todayStr + "T06:00","06"],[todayStr + "T09:00","09"],
+        [todayStr + "T12:00","12"],[todayStr + "T15:00","15"],[todayStr + "T18:00","18"],
+        [todayStr + "T21:00","21"],[tmrStr + "T00:00","24"]
+      ];
+      var hourly = [];
+      for (var s = 0; s < slots.length; s++) {
+        var idx = (hr.time || []).indexOf(slots[s][0]);
+        if (idx !== -1) {
+          hourly.push({
+            label: slots[s][1],
+            temp: Math.round(hr.temperature_2m[idx]),
+            pop: Math.round((hr.precipitation_probability && hr.precipitation_probability[idx]) || 0),
+            code: hr.weather_code[idx]
+          });
+        }
+      }
+      var daily = [];
+      for (var j = 0; j < Math.min(5, (dy.time || []).length); j++) {
+        daily.push({
+          date: dy.time[j],
+          code: dy.weather_code[j],
+          condition: condMap[dy.weather_code[j]] || "多云",
+          high: Math.round(dy.temperature_2m_max[j]),
+          low: Math.round(dy.temperature_2m_min[j]),
+          pop: Math.round((dy.precipitation_probability_max && dy.precipitation_probability_max[j]) || 0),
+          sunrise: dy.sunrise && dy.sunrise[j] ? String(dy.sunrise[j]).slice(11, 16) : null,
+          sunset: dy.sunset && dy.sunset[j] ? String(dy.sunset[j]).slice(11, 16) : null
+        });
+      }
+      var temp = Math.round(c.temperature_2m);
+      var hum = Math.round(c.relative_humidity_2m);
+      var cue = temp <= 8 && hum >= 65
+        ? "江风湿冷透骨，出门宜添绒衣护颈。"
+        : (temp >= 31 ? "江城暑湿偏重，注意避晒补水。" : "江天平稳，按自己的节奏过完这一日。");
+
+      state.wx = {
+        source: "live",
+        updatedAt: new Date().toISOString(),
+        place: "武汉",
+        coords: "30°35′N 114°18′E",
+        current: {
+          temp: temp,
+          feelsLike: Math.round(c.apparent_temperature),
+          humidity: hum,
+          pressure: Math.round(c.surface_pressure),
+          code: c.weather_code,
+          condition: condMap[c.weather_code] || "多云",
+          windSpeedKmh: Math.round(c.wind_speed_10m * 10) / 10,
+          windDirDeg: Math.round(c.wind_direction_10m),
+          windDirText: lvl === 0 ? "静风" : dName + "风 " + lvl + "级",
+          windLevel: lvl,
+          cue: cue
+        },
+        hourly: hourly,
+        daily: daily,
+        air: state.wx ? state.wx.air : null,
+        fx: state.wx ? state.wx.fx : null
+      };
+      saveCachedWx(state.wx);
+      renderAll();
+    });
+  }
+
+  function fetchJsonSimple(url, cb) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", url, true);
+      xhr.timeout = 8000;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { cb(true, JSON.parse(xhr.responseText)); return; } catch (e) {}
+        }
+        cb(false, null);
+      };
+      xhr.onerror = function () { cb(false, null); };
+      xhr.ontimeout = function () { cb(false, null); };
+      xhr.send();
+    } catch (e) {
+      cb(false, null);
+    }
+  }
+
+  /* ==================== EVENTS ==================== */
+
+  function bindEvents() {
+    window.addEventListener("resize", syncViewportHeight);
+
+    document.getElementById("btn-flash").addEventListener("click", triggerFlash);
+
+    document.getElementById("btn-invert").addEventListener("click", function () {
+      state.settings.invert = !state.settings.invert;
+      saveSettings();
+      applyVisualSettings();
+    });
+
+    document.getElementById("btn-scale").addEventListener("click", function () {
+      state.settings.scaleIdx = (state.settings.scaleIdx + 1) % 4;
+      saveSettings();
+      applyVisualSettings();
+    });
+
+    document.getElementById("btn-next-epi").addEventListener("click", function () {
+      state.epiOffset = (state.epiOffset + 1) % EPIGRAPHS.length;
+      renderEpigraph(new Date());
+    });
+
+    // Sounding buttons
+    document.getElementById("sound-btns").addEventListener("click", function (ev) {
+      var btn = ev.target.closest ? ev.target.closest("button") : ev.target;
+      if (!btn || !btn.getAttribute("data-s")) return;
+      var now = new Date();
+      var k = loadDailyKeel(now);
+      k.sounding = btn.getAttribute("data-s");
+      saveDailyKeel(now, k);
+      renderKeelbook(now, wuhanSunTimes(now));
+    });
+
+    // Keelbook 2x2 tiles
+    document.getElementById("keel-grid").addEventListener("click", function (ev) {
+      var tile = ev.target.closest ? ev.target.closest(".k-tile") : null;
+      if (!tile) return;
+      var id = tile.getAttribute("data-k");
+      var now = new Date();
+      var k = loadDailyKeel(now);
+      if (id === "water") k.water = (k.water + 1) % 5;
+      else if (id === "move") k.move = !k.move;
+      else if (id === "craft") k.craft = !k.craft;
+      else if (id === "sleep") k.sleep = !k.sleep;
+      saveDailyKeel(now, k);
+      renderKeelbook(now, wuhanSunTimes(now));
+    });
+
+    // Help / Settings modal
+    var modal = document.getElementById("modal-bg");
+    document.getElementById("btn-help").addEventListener("click", function () {
+      document.getElementById("chk-auto-flash").checked = !!state.settings.autoFlash;
+      document.getElementById("in-ms-title").value = state.settings.msTitle || "";
+      document.getElementById("in-ms-date").value = state.settings.msDate || "";
+      modal.className = "open";
+    });
+    document.getElementById("btn-close-modal").addEventListener("click", function () {
+      modal.className = "";
+    });
+    document.getElementById("btn-save-settings").addEventListener("click", function () {
+      state.settings.autoFlash = document.getElementById("chk-auto-flash").checked;
+      state.settings.msTitle = document.getElementById("in-ms-title").value.trim();
+      state.settings.msDate = document.getElementById("in-ms-date").value;
+      saveSettings();
+      modal.className = "";
+      renderAll();
+    });
+    document.getElementById("btn-force-sync").addEventListener("click", function () {
+      modal.className = "";
+      fetchLiveData();
+    });
+  }
+
+  function startMinuteTicker() {
+    var now = new Date();
+    var delay = (60 - now.getSeconds()) * 1000 + 250;
+    setTimeout(function () {
+      renderAll();
+      setInterval(renderAll, 60000);
+    }, delay);
+  }
+
+  /* ==================== INIT ==================== */
+  syncViewportHeight();
+  applyVisualSettings();
+  bindEvents();
+  renderAll();
+  fetchLiveData();
+  startMinuteTicker();
+  setInterval(fetchLiveData, 15 * 60 * 1000);
+})();
+</script>
+</body>
+</html>
