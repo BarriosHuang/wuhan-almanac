@@ -1,0 +1,13 @@
+name = "wuhan-almanac"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wuhan-almanac-db"
+database_id = "a88a5202-2ba1-41d2-81d7-3a821629bf30"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "wuhan-almanac-db"
+database_id = "a88a5202-2ba1-41d2-81d7-3a821629bf30"
