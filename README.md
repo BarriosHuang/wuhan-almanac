@@ -48,7 +48,7 @@ curl -X POST -H "Authorization: Bearer <YOUR_TOKEN>" -H "Content-Type: applicati
 
 ## Kindle Paperwhite 常亮使用步骤
 1. **固件 5.18 / 5.19+（含 5.19.2）**：在 Kindle USB 根目录创建无后缀空文件 `TESTD_PREVENT_SCREENSAVER`，安全弹出后重启即可关闭自动锁屏（删除该文件并重启可恢复）。较早固件可用搜索框 `~ds`，5.19 原生菜单也可在「设置 → 设备选项 → 休眠定时器」设为最长 1 小时。
-2. 首次绑定同步口令：在页面右上角 **`?`** 面板填入同步口令保存；或在设备浏览器访问一次 `https://wuhan-almanac.pages.dev/#token=<YOUR_TOKEN>`（页面会自动保存口令到本地并立即清除地址栏中的 `#token=`）。
+2. 首次绑定同步口令：点页面右上角 **`设置`**（或右下角同步状态栏），或者直接访问极简独立配置页 **`https://wuhan-almanac.pages.dev/setup`** 填入同步口令保存；也可在设备浏览器访问一次 `https://wuhan-almanac.pages.dev/#token=<YOUR_TOKEN>`（页面会自动保存口令到本地并立即清除地址栏中的 `#token=`）。
 
 ## 部署与维护
 ```bash

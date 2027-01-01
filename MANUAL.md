@@ -146,7 +146,7 @@ curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
 ## 08 · Kindle 5.19.2 调校与日常运维命令
 
 - **Kindle PW5 (`5.19.2`) 常亮**：在 USB 根目录创建无后缀空文件 `TESTD_PREVENT_SCREENSAVER`，安全弹出并重启 Kindle 即可关闭自动锁屏（删除该文件并重启可恢复）；5.19 原生菜单另可在「设置 → 设备选项 → 休眠定时器」设为最长 1 小时，页面同时内置 Chromium Screen Wake Lock。
-- **单次口令导入**：在设备浏览器访问一次 `https://wuhan-almanac.pages.dev/#token=<YOUR_KEEL_AUTH_TOKEN>`，页面保存后自动清除地址栏中的 `#token=`。
+- **单次口令导入或独立配置页**：在设备浏览器访问 **`https://wuhan-almanac.pages.dev/setup`**（大字无弹窗极简配置页，带实时连通性测试），或访问一次 `https://wuhan-almanac.pages.dev/#token=<YOUR_KEEL_AUTH_TOKEN>`，页面保存后自动清除地址栏中的 `#token=`。
 - **日常运维命令**：
   ```bash
   # 重新部署 Pages（自动同步 D1 绑定）

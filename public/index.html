@@ -725,28 +725,40 @@ body.airy .epi-en { font-size: 0.7rem; }
 /* ================= E-INK ANTI-GHOSTING FLASH & MODAL ================= */
 #flash-layer {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   z-index: 9999;
   display: none;
   pointer-events: none;
 }
-#modal-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 500;
-  background: var(--paper);
-  display: none;
-  padding: 14px;
-  overflow-y: auto;
+html.modal-open, body.modal-open {
+  height: auto !important;
+  min-height: 100%;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
-#modal-bg.open {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+body.modal-open .sheet-wrap {
+  display: none !important;
+}
+#modal-bg {
+  display: none;
+  width: 100%;
+  min-height: 100%;
+  background: var(--paper);
+  padding: 10px 10px 28px;
+}
+body.modal-open #modal-bg, #modal-bg.open {
+  display: block !important;
 }
 .modal-card {
   width: 100%;
-  max-width: 480px;
+  max-width: 500px;
+  margin: 0 auto;
   border: 2.5px solid var(--ink);
   padding: 12px 14px;
   background: var(--paper);
@@ -907,7 +919,7 @@ body.airy .epi-en { font-size: 0.7rem; }
             <button id="btn-flash" title="黑白反色清屏除残影">清屏</button>
             <button id="btn-invert" title="反色夜间模式">反色</button>
             <button id="btn-scale" title="调整字号比例">A±</button>
-            <button id="btn-help" title="Kindle 常亮指南与设置">?</button>
+            <button id="btn-help" title="设置、同步口令与常亮指南">设置</button>
           </div>
         </div>
       </header>
@@ -1005,7 +1017,7 @@ body.airy .epi-en { font-size: 0.7rem; }
         </div>
         <div class="colophon">
           <span id="col-left">江汉历书 · PAPERWHITE 300PPI · 武汉</span>
-          <span id="col-right">15m 静默刷新 · 整点清屏 [开]</span>
+          <span id="col-right" style="cursor:pointer" title="点按打开同步设置">15m 静默刷新 · 整点清屏 [开]</span>
         </div>
       </footer>
 
@@ -1020,38 +1032,23 @@ body.airy .epi-en { font-size: 0.7rem; }
 <div id="modal-bg" role="dialog" aria-modal="true">
   <div class="modal-card">
     <h2>
-      <span>Kindle Paperwhite 常亮指南与设置</span>
-      <button id="btn-close-modal">关闭 ×</button>
+      <span>设置与云端同步</span>
+      <span>
+        <a href="/setup" style="font-size:0.72rem;color:var(--ink);text-decoration:underline;margin-right:8px">独立页 /setup</a>
+        <button id="btn-close-modal">关闭 ×</button>
+      </span>
     </h2>
-    <h3>一、23 款 Paperwhite 桌面常亮步骤（适配 5.19.x 固件）</h3>
-    <ol>
-      <li><strong>固件 5.18 / 5.19+（含 5.19.2）</strong>：将 Kindle 用数据线连上电脑，在 USB 根目录新建空文件 <code>TESTD_PREVENT_SCREENSAVER</code>（无后缀名），安全弹出后<strong>重启 Kindle</strong> 即可关闭自动锁屏；日后想恢复自动休眠，删除该文件并重启即可。</li>
-      <li><strong>备选 / 较早固件</strong>：较早固件可在主页搜索框输入 <code>~ds</code> 回车关闭休眠；5.19 原生菜单也可在「设置 → 设备选项 → 休眠定时器」中调至最长 1 小时。本页同时已启用浏览器 Screen Wake Lock。</li>
-      <li>在体验版浏览器打开本页网址并收藏书签；若文字略大或略小，点按右上角 <code>A±</code> 按钮即可在 92% / 100% / 108% / 116% 之间切换并自动记忆。</li>
-    </ol>
-    <h3>二、防残影与数据刷新</h3>
-    <p>本页零动画，每 1 分钟静默更新时钟，每 15 分钟从同源 <code>/api/data</code> 拉取武汉气象、AQI 与汇率（断网时保留上次实况，天文日月与农历全程本地离线计算）。</p>
-    <p>
-      <label style="cursor:pointer">
-        <input type="checkbox" id="chk-auto-flash" style="vertical-align:middle"> 整点自动执行 260ms 黑白反色清屏（消除墨水屏残影）
-      </label>
-    </p>
-    <h3>三、自定义家事 / 旅行倒计时</h3>
-    <div class="ms-form">
-      <input type="text" id="in-ms-title" placeholder="例如：春季江汉行 / 纪念日" maxlength="20">
-      <input type="date" id="in-ms-date">
-    </div>
-    <h3>四、云端同步 (Cloudflare D1) 与数据导出</h3>
+    <h3>一、云端同步 (Cloudflare D1) 与数据导出</h3>
     <p>打卡按武汉时间（Asia/Shanghai）保留每次独立事件时间戳，支持断网补传与多设备去重合并。凭证仅存于当前设备本地。</p>
     <div class="sync-form">
-      <input type="password" id="in-sync-token" placeholder="同步口令（或 #token= 一次导入）" autocomplete="off">
+      <input type="text" id="in-sync-token" placeholder="同步口令（或 #token= 一次导入）" autocomplete="off" autocapitalize="off" spellcheck="false">
       <input type="text" id="in-dev-label" placeholder="设备名" maxlength="20">
       <input type="text" id="in-board-id" placeholder="看板组" maxlength="24">
     </div>
     <div class="sync-meta" id="sync-status-line">同步状态：未配置口令（仅本地存储）</div>
     <div class="exp-dates">
-      <input type="date" id="ex-from" aria-label="起始日期">
-      <input type="date" id="ex-to" aria-label="结束日期">
+      <input type="text" id="ex-from" placeholder="起始 YYYY-MM-DD" aria-label="起始日期">
+      <input type="text" id="ex-to" placeholder="结束 YYYY-MM-DD" aria-label="结束日期">
     </div>
     <div class="exp-btns">
       <button type="button" id="btn-exp-daily-csv">每日汇总 CSV</button>
@@ -1059,6 +1056,21 @@ body.airy .epi-en { font-size: 0.7rem; }
       <button type="button" id="btn-exp-events-csv">打卡明细 CSV</button>
       <button type="button" id="btn-exp-json">完整 JSON</button>
     </div>
+    <h3>二、自定义家事 / 旅行倒计时</h3>
+    <div class="ms-form">
+      <input type="text" id="in-ms-title" placeholder="例如：春季江汉行 / 纪念日" maxlength="20">
+      <input type="text" id="in-ms-date" placeholder="YYYY-MM-DD">
+    </div>
+    <h3>三、防残影与 Kindle 5.19.x 常亮</h3>
+    <p>
+      <label style="cursor:pointer">
+        <input type="checkbox" id="chk-auto-flash" style="vertical-align:middle"> 整点自动执行 260ms 黑白反色清屏（消除墨水屏残影）
+      </label>
+    </p>
+    <ol>
+      <li><strong>固件 5.18 / 5.19+</strong>：USB 根目录建空文件 <code>TESTD_PREVENT_SCREENSAVER</code>，安全弹出并重启即可常亮（删除并重启恢复）。</li>
+      <li>如在 Kindle 上输入不便，可直接访问独立大字配置页 <code>/setup</code>。</li>
+    </ol>
     <div class="modal-actions">
       <button id="btn-force-sync">立即同步实况与云端</button>
       <button id="btn-save-settings" class="active">保存设置</button>
@@ -2299,7 +2311,9 @@ body.airy .epi-en { font-size: 0.7rem; }
     var cls = [];
     if (state.settings.invert) cls.push("invert");
     if (state.settings.airy) cls.push("airy");
+    if (state.modalOpen) cls.push("modal-open");
     document.body.className = cls.join(" ");
+    document.documentElement.className = state.modalOpen ? "modal-open" : "";
     document.getElementById("btn-invert").className = state.settings.invert ? "active" : "";
     var airyBtn = document.getElementById("btn-airy");
     airyBtn.className = state.settings.airy ? "active" : "";
@@ -2513,7 +2527,7 @@ body.airy .epi-en { font-size: 0.7rem; }
         if (!raw) { migrated[day] = 1; continue; }
         var obj = JSON.parse(raw);
         var baseTs = Date.parse(day + "T00:00:01+08:00");
-        if (!Number.isFinite(baseTs)) baseTs = Date.now();
+        if (!isFinite(baseTs)) baseTs = Date.now();
 
         if (obj.water > 0) {
           outbox.push({
@@ -2846,41 +2860,52 @@ body.airy .epi-en { font-size: 0.7rem; }
       }
     });
 
-    // Help / Settings modal
+    // Help / Settings modal (full-flow document swap for Kindle WebKit compatibility)
     var modal = document.getElementById("modal-bg");
-    document.getElementById("btn-help").addEventListener("click", function () {
-      document.getElementById("chk-auto-flash").checked = !!state.settings.autoFlash;
-      document.getElementById("in-ms-title").value = state.settings.msTitle || "";
-      document.getElementById("in-ms-date").value = state.settings.msDate || "";
-      document.getElementById("in-sync-token").value = getSyncToken();
-      document.getElementById("in-dev-label").value = state.settings.deviceLabel || detectDefaultDeviceLabel();
-      document.getElementById("in-board-id").value = sanitizeBoardId(state.settings.boardId);
-      var todayStr = shanghaiDateKey(new Date());
-      var monthAgoStr = shanghaiDateKey(new Date(Date.now() - 29 * 86400000));
-      if (!document.getElementById("ex-from").value) document.getElementById("ex-from").value = monthAgoStr;
-      if (!document.getElementById("ex-to").value) document.getElementById("ex-to").value = todayStr;
-      updateSyncIndicators();
+    function openSettingsModal() {
+      try {
+        document.getElementById("chk-auto-flash").checked = !!state.settings.autoFlash;
+        document.getElementById("in-ms-title").value = state.settings.msTitle || "";
+        document.getElementById("in-ms-date").value = state.settings.msDate || "";
+        document.getElementById("in-sync-token").value = getSyncToken();
+        document.getElementById("in-dev-label").value = state.settings.deviceLabel || detectDefaultDeviceLabel();
+        document.getElementById("in-board-id").value = sanitizeBoardId(state.settings.boardId);
+        var todayStr = shanghaiDateKey(new Date());
+        var monthAgoStr = shanghaiDateKey(new Date(Date.now() - 29 * 86400000));
+        if (!document.getElementById("ex-from").value) document.getElementById("ex-from").value = monthAgoStr;
+        if (!document.getElementById("ex-to").value) document.getElementById("ex-to").value = todayStr;
+        updateSyncIndicators();
+      } catch (e) {}
+      state.modalOpen = true;
       modal.className = "open";
-    });
-    document.getElementById("btn-close-modal").addEventListener("click", function () {
+      applyVisualSettings();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+    function closeSettingsModal() {
+      state.modalOpen = false;
       modal.className = "";
-    });
+      applyVisualSettings();
+      syncViewportHeight();
+    }
+    document.getElementById("btn-help").addEventListener("click", openSettingsModal);
+    document.getElementById("col-right").addEventListener("click", openSettingsModal);
+    document.getElementById("btn-close-modal").addEventListener("click", closeSettingsModal);
     document.getElementById("btn-save-settings").addEventListener("click", function () {
       state.settings.autoFlash = document.getElementById("chk-auto-flash").checked;
       state.settings.msTitle = document.getElementById("in-ms-title").value.trim();
-      state.settings.msDate = document.getElementById("in-ms-date").value;
+      state.settings.msDate = document.getElementById("in-ms-date").value.trim();
       state.settings.deviceLabel = document.getElementById("in-dev-label").value.trim() || detectDefaultDeviceLabel();
       state.settings.boardId = sanitizeBoardId(document.getElementById("in-board-id").value);
       setSyncToken(document.getElementById("in-sync-token").value);
       saveSettings();
-      modal.className = "";
+      closeSettingsModal();
       renderAll();
       syncKeelWithCloud();
     });
     document.getElementById("btn-force-sync").addEventListener("click", function () {
       var tokInput = document.getElementById("in-sync-token").value.trim();
       if (tokInput) setSyncToken(tokInput);
-      modal.className = "";
+      closeSettingsModal();
       fetchLiveData();
       syncKeelWithCloud();
     });

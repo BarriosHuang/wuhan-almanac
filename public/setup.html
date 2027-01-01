@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>江汉历书 · 终端配置 (/setup)</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.page {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 14px 14px 36px;
+}
+.topbar {
+  border-bottom: 3px double #000000;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.topbar h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.nav-link {
+  display: inline-block;
+  border: 2px solid #000000;
+  background: #000000;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 8px 14px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.card {
+  border: 2px solid #000000;
+  padding: 14px;
+  margin-bottom: 16px;
+  background: #ffffff;
+}
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 900;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 5px;
+}
+label.fld {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+  margin: 10px 0 4px;
+}
+input[type="text"], input[type="password"] {
+  display: block;
+  width: 100%;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 17px;
+  padding: 10px 10px;
+  border: 2px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  border-radius: 0;
+}
+.row2 {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.row2 > div {
+  display: table-cell;
+  vertical-align: top;
+  padding-right: 8px;
+}
+.row2 > div:last-child { padding-right: 0; }
+button {
+  font-family: "Songti SC", "STSong", Georgia, serif;
+  font-size: 16px;
+  font-weight: 900;
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  padding: 10px 14px;
+  margin: 6px 6px 0 0;
+  cursor: pointer;
+  border-radius: 0;
+}
+button.primary, button.on {
+  background: #000000;
+  color: #ffffff;
+}
+.status-box {
+  border: 1.5px dashed #000000;
+  padding: 10px 12px;
+  margin-top: 12px;
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-all;
+}
+.meta-line {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 13px;
+  color: #333333;
+  margin: 4px 0 8px;
+}
+.hint {
+  font-size: 14px;
+  color: #333333;
+  margin: 6px 0;
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topbar">
+    <h1>江汉历书 · 终端配置</h1>
+    <a class="nav-link" href="/">← 返回《江汉历书》看板</a>
+  </div>
+
+  <!-- 1. Cloud Sync -->
+  <div class="card">
+    <h2>一、绑定 Cloudflare D1 云端同步</h2>
+    <div class="meta-line" id="dev-info">正在读取本机状态…</div>
+
+    <label class="fld" for="in-token">同步口令（KEEL_AUTH_TOKEN，默认明文方便墨水屏核对）</label>
+    <input type="text" id="in-token" placeholder="输入你的专属同步口令" autocomplete="off" autocapitalize="off" spellcheck="false">
+
+    <div class="row2">
+      <div>
+        <label class="fld" for="in-label">设备名称</label>
+        <input type="text" id="in-label" placeholder="如 kindle-desk" maxlength="20">
+      </div>
+      <div>
+        <label class="fld" for="in-board">看板组 (board)</label>
+        <input type="text" id="in-board" placeholder="home" maxlength="24">
+      </div>
+    </div>
+
+    <div style="margin-top:10px">
+      <button type="button" id="btn-bind" class="primary">保存口令并测试同步</button>
+      <button type="button" id="btn-mask">隐藏/显示口令</button>
+      <button type="button" id="btn-clear-tok">清除本机口令</button>
+    </div>
+
+    <div class="status-box" id="sync-result">填写口令后点击「保存口令并测试同步」，系统会自动迁移本机旧记录并校验 D1 连通性。</div>
+  </div>
+
+  <!-- 2. Display & Milestone Preferences -->
+  <div class="card">
+    <h2>二、画面与倒计时偏好</h2>
+
+    <label class="fld">默认版式</label>
+    <div>
+      <button type="button" id="opt-full">全景详版</button>
+      <button type="button" id="opt-airy">疏朗大字版</button>
+    </div>
+
+    <label class="fld">字号缩放比例</label>
+    <div id="scale-group">
+      <button type="button" data-sc="0">92%</button>
+      <button type="button" data-sc="1">100%</button>
+      <button type="button" data-sc="2">108%</button>
+      <button type="button" data-sc="3">116%</button>
+    </div>
+
+    <label class="fld">反色与整点清屏</label>
+    <div>
+      <button type="button" id="opt-invert">夜间反色：关</button>
+      <button type="button" id="opt-flash">整点清屏：开</button>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label class="fld" for="in-ms-title">自定义倒计时名称</label>
+        <input type="text" id="in-ms-title" placeholder="立春 · 岁首新章" maxlength="20">
+      </div>
+      <div>
+        <label class="fld" for="in-ms-date">目标日期 (YYYY-MM-DD)</label>
+        <input type="text" id="in-ms-date" placeholder="2027-02-04" maxlength="10">
+      </div>
+    </div>
+
+    <div style="margin-top:10px">
+      <button type="button" id="btn-save-pref" class="primary">保存画面偏好</button>
+    </div>
+    <div class="hint" id="pref-msg"></div>
+  </div>
+
+  <!-- 3. Export -->
+  <div class="card">
+    <h2>三、任意日期范围导出（CSV / JSON）</h2>
+    <div class="row2">
+      <div>
+        <label class="fld" for="ex-from">起始日期</label>
+        <input type="text" id="ex-from" placeholder="YYYY-MM-DD" maxlength="10">
+      </div>
+      <div>
+        <label class="fld" for="ex-to">结束日期</label>
+        <input type="text" id="ex-to" placeholder="YYYY-MM-DD" maxlength="10">
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <button type="button" id="btn-e-daily">每日汇总 CSV</button>
+      <button type="button" id="btn-e-wide">通用宽表 CSV</button>
+      <button type="button" id="btn-e-events">打卡明细 CSV</button>
+      <button type="button" id="btn-e-json">完整 JSON</button>
+    </div>
+    <div class="hint" id="exp-msg">建议在 Mac 或手机端下载 CSV / JSON 文件。</div>
+  </div>
+
+  <div style="text-align:center;margin-top:16px">
+    <a class="nav-link" href="/">← 完成配置，返回《江汉历书》</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TZ_OFFSET = 8;
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function shanghaiDay(ms) {
+    var u = new Date((ms || Date.now()) + TZ_OFFSET * 3600000);
+    return u.getUTCFullYear() + "-" + pad2(u.getUTCMonth() + 1) + "-" + pad2(u.getUTCDate());
+  }
+  function cleanBoard(raw) {
+    var s = String(raw || "home").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    return s ? s.slice(0, 32) : "home";
+  }
+  function detectLabel() {
+    var ua = (navigator.userAgent || "").toLowerCase();
+    if (ua.indexOf("kindle") !== -1 || ua.indexOf("silk") !== -1) return "kindle";
+    if (ua.indexOf("iphone") !== -1 || ua.indexOf("ipad") !== -1) return "iphone";
+    if (ua.indexOf("android") !== -1) return "android";
+    if (ua.indexOf("macintosh") !== -1 || ua.indexOf("mac os") !== -1) return "mac";
+    return "web";
+  }
+  function getDeviceId() {
+    try {
+      var id = localStorage.getItem("wuhan_almanac_device_id_v1");
+      if (id) return id;
+      var hex = "";
+      for (var i = 0; i < 8; i++) hex += Math.floor(Math.random() * 16).toString(16);
+      id = "dev_" + hex;
+      localStorage.setItem("wuhan_almanac_device_id_v1", id);
+      return id;
+    } catch (e) { return "dev_ephemeral"; }
+  }
+  function getToken() {
+    try { return (localStorage.getItem("wuhan_almanac_sync_token_v1") || "").trim(); } catch (e) { return ""; }
+  }
+  function setToken(t) {
+    try {
+      var clean = String(t || "").trim();
+      if (clean) localStorage.setItem("wuhan_almanac_sync_token_v1", clean);
+      else localStorage.removeItem("wuhan_almanac_sync_token_v1");
+    } catch (e) {}
+  }
+  function loadCfg() {
+    var def = {
+      invert: false,
+      airy: false,
+      scaleIdx: 1,
+      autoFlash: true,
+      msTitle: "立春 · 岁首新章",
+      msDate: "2027-02-04",
+      deviceLabel: detectLabel(),
+      boardId: "home"
+    };
+    try {
+      var raw = localStorage.getItem("wuhan_almanac_cfg_v1");
+      if (raw) {
+        var o = JSON.parse(raw);
+        for (var k in def) { if (o[k] !== undefined) def[k] = o[k]; }
+      }
+    } catch (e) {}
+    return def;
+  }
+  function saveCfg(c) {
+    try { localStorage.setItem("wuhan_almanac_cfg_v1", JSON.stringify(c)); } catch (e) {}
+  }
+  function loadOutbox() {
+    try {
+      var raw = localStorage.getItem("wuhan_almanac_outbox_v1");
+      var arr = raw ? JSON.parse(raw) : [];
+      return arr && arr.length ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveOutbox(arr) {
+    try { localStorage.setItem("wuhan_almanac_outbox_v1", JSON.stringify(arr)); } catch (e) {}
+  }
+  function countLocalDays() {
+    var n = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && /^wuhan_almanac_keel_\d{4}-\d{2}-\d{2}$/.test(k)) n++;
+      }
+    } catch (e) {}
+    return n;
+  }
+
+  function queueMigration(cfg) {
+    var migrated = {};
+    try { migrated = JSON.parse(localStorage.getItem("wuhan_almanac_migrated_v1") || "{}"); } catch (e) {}
+    var outbox = loadOutbox();
+    var outboxDays = {};
+    for (var i = 0; i < outbox.length; i++) {
+      if (outbox[i].dayDate) outboxDays[outbox[i].dayDate] = true;
+    }
+    var devId = getDeviceId();
+    var devLabel = cfg.deviceLabel || detectLabel();
+    var boardId = cleanBoard(cfg.boardId);
+    var added = false;
+
+    try {
+      for (var j = 0; j < localStorage.length; j++) {
+        var key = localStorage.key(j);
+        var m = key && key.match(/^wuhan_almanac_keel_(\d{4}-\d{2}-\d{2})$/);
+        if (!m) continue;
+        var day = m[1];
+        if (migrated[day]) continue;
+        if (outboxDays[day]) { migrated[day] = 1; continue; }
+        var raw = localStorage.getItem(key);
+        if (!raw) { migrated[day] = 1; continue; }
+        var obj = JSON.parse(raw);
+        var baseTs = Date.parse(day + "T00:00:01+08:00");
+        if (!isFinite(baseTs)) baseTs = Date.now();
+        if (obj.water > 0) {
+          outbox.push({ eventId: "mig_" + devId + "_" + day + "_water", dayDate: day, tsMs: baseTs, deviceId: devId, deviceLabel: devLabel, boardId: boardId, field: "water", metric: "water", op: "migrate", deltaInt: 0, deltaNum: 0, valueInt: Math.min(4, Number(obj.water) || 0), valueNum: Math.min(4, Number(obj.water) || 0), valueText: null, unit: "杯" });
+          added = true;
+        }
+        if (obj.move) {
+          outbox.push({ eventId: "mig_" + devId + "_" + day + "_move", dayDate: day, tsMs: baseTs + 1, deviceId: devId, deviceLabel: devLabel, boardId: boardId, field: "move", metric: "move", op: "migrate", deltaInt: 0, deltaNum: 0, valueInt: 1, valueNum: 1, valueText: null, unit: "" });
+          added = true;
+        }
+        if (obj.craft) {
+          outbox.push({ eventId: "mig_" + devId + "_" + day + "_craft", dayDate: day, tsMs: baseTs + 2, deviceId: devId, deviceLabel: devLabel, boardId: boardId, field: "craft", metric: "craft", op: "migrate", deltaInt: 0, deltaNum: 0, valueInt: 1, valueNum: 1, valueText: null, unit: "" });
+          added = true;
+        }
+        if (obj.sleep) {
+          outbox.push({ eventId: "mig_" + devId + "_" + day + "_sleep", dayDate: day, tsMs: baseTs + 3, deviceId: devId, deviceLabel: devLabel, boardId: boardId, field: "sleep", metric: "sleep", op: "migrate", deltaInt: 0, deltaNum: 0, valueInt: 1, valueNum: 1, valueText: null, unit: "" });
+          added = true;
+        }
+        if (obj.sounding && obj.sounding !== "cruise") {
+          outbox.push({ eventId: "mig_" + devId + "_" + day + "_sounding", dayDate: day, tsMs: baseTs + 4, deviceId: devId, deviceLabel: devLabel, boardId: boardId, field: "sounding", metric: "sounding", op: "migrate", deltaInt: 0, deltaNum: 0, valueInt: null, valueNum: null, valueText: String(obj.sounding), unit: "" });
+          added = true;
+        }
+        migrated[day] = 1;
+      }
+      localStorage.setItem("wuhan_almanac_migrated_v1", JSON.stringify(migrated));
+      if (added) saveOutbox(outbox);
+    } catch (e) {}
+  }
+
+  var cfg = loadCfg();
+
+  function refreshUI() {
+    document.getElementById("dev-info").textContent =
+      "设备 ID: " + getDeviceId() + " · 本地历史天数: " + countLocalDays() + " · 待补传队列: " + loadOutbox().length;
+    document.getElementById("in-token").value = getToken();
+    document.getElementById("in-label").value = cfg.deviceLabel || detectLabel();
+    document.getElementById("in-board").value = cleanBoard(cfg.boardId);
+    document.getElementById("in-ms-title").value = cfg.msTitle || "";
+    document.getElementById("in-ms-date").value = cfg.msDate || "";
+
+    document.getElementById("opt-full").className = cfg.airy ? "" : "on";
+    document.getElementById("opt-airy").className = cfg.airy ? "on" : "";
+    var scBtns = document.getElementById("scale-group").getElementsByTagName("button");
+    for (var i = 0; i < scBtns.length; i++) {
+      scBtns[i].className = (Number(scBtns[i].getAttribute("data-sc")) === Number(cfg.scaleIdx)) ? "on" : "";
+    }
+    document.getElementById("opt-invert").textContent = "夜间反色：" + (cfg.invert ? "开" : "关");
+    document.getElementById("opt-invert").className = cfg.invert ? "on" : "";
+    document.getElementById("opt-flash").textContent = "整点清屏：" + (cfg.autoFlash ? "开" : "关");
+    document.getElementById("opt-flash").className = cfg.autoFlash ? "on" : "";
+
+    if (!document.getElementById("ex-from").value) document.getElementById("ex-from").value = shanghaiDay(Date.now() - 29 * 86400000);
+    if (!document.getElementById("ex-to").value) document.getElementById("ex-to").value = shanghaiDay(Date.now());
+  }
+
+  function testAndSync() {
+    var tok = document.getElementById("in-token").value.trim();
+    var resBox = document.getElementById("sync-result");
+    cfg.deviceLabel = document.getElementById("in-label").value.trim() || detectLabel();
+    cfg.boardId = cleanBoard(document.getElementById("in-board").value);
+    saveCfg(cfg);
+    setToken(tok);
+
+    if (!tok) {
+      resBox.textContent = "已清除口令，当前仅使用本机 localStorage 存储。";
+      refreshUI();
+      return;
+    }
+
+    queueMigration(cfg);
+    var outbox = loadOutbox();
+    var batch = outbox.slice(0, 120);
+    var todayStr = shanghaiDay(Date.now());
+    resBox.textContent = "正在连接 Cloudflare D1 校验口令并同步…";
+
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/keel", true);
+    xhr.timeout = 10000;
+    xhr.setRequestHeader("Content-Type", "application/json; charset=utf-8");
+    xhr.setRequestHeader("Authorization", "Bearer " + tok);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 401) {
+        resBox.textContent = "✗ 口令认证失败 (HTTP 401)。请核对口令中是否有空格或拼写错误。";
+        return;
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          var res = JSON.parse(xhr.responseText);
+          if (res && res.ok) {
+            var accMap = {};
+            var acc = res.acceptedIds || [];
+            for (var a = 0; a < acc.length; a++) accMap[acc[a]] = true;
+            var cur = loadOutbox();
+            var rem = [];
+            for (var r = 0; r < cur.length; r++) { if (!accMap[cur[r].eventId]) rem.push(cur[r]); }
+            saveOutbox(rem);
+            if (res.today && res.today.dayDate) {
+              localStorage.setItem("wuhan_almanac_keel_" + res.today.dayDate, JSON.stringify({
+                water: res.today.water || 0,
+                move: !!res.today.move,
+                craft: !!res.today.craft,
+                sleep: !!res.today.sleep,
+                sounding: res.today.sounding || "cruise"
+              }));
+            }
+            refreshUI();
+            resBox.textContent = "✓ 云端 D1 绑定成功！设备: " + cfg.deviceLabel + " (" + cfg.boardId + ") · 武汉今日 (" + todayStr + ") 饮水 " +
+              (res.today ? res.today.water : 0) + "/4 杯 · 剩余待补传 " + rem.length + " 条。现在可以返回看板主页！";
+            return;
+          }
+        } catch (e) {}
+      }
+      resBox.textContent = "✗ 网络请求异常 (HTTP " + xhr.status + ")，口令已保存在本机，联网后将自动补传。";
+    };
+    xhr.onerror = function () {
+      resBox.textContent = "✗ 当前无法连接网络，口令已先保存在本机。";
+    };
+    xhr.ontimeout = xhr.onerror;
+    xhr.send(JSON.stringify({
+      deviceId: getDeviceId(),
+      deviceLabel: cfg.deviceLabel,
+      board: cfg.boardId,
+      day: todayStr,
+      events: batch
+    }));
+  }
+
+  function doExport(type, format) {
+    var tok = getToken();
+    var msg = document.getElementById("exp-msg");
+    if (!tok) { msg.textContent = "请先在第一栏输入口令并点击「保存口令并测试同步」。"; return; }
+    var from = document.getElementById("ex-from").value.trim() || shanghaiDay(Date.now() - 29 * 86400000);
+    var to = document.getElementById("ex-to").value.trim() || shanghaiDay(Date.now());
+    var url = "/api/keel?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to) +
+      "&type=" + encodeURIComponent(type) + "&format=" + encodeURIComponent(format) + "&download=1";
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.responseType = "blob";
+    xhr.setRequestHeader("Authorization", "Bearer " + tok);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200 && xhr.response) {
+        try {
+          var bUrl = URL.createObjectURL(xhr.response);
+          var a = document.createElement("a");
+          a.href = bUrl;
+          a.download = "wuhan-almanac-" + type + "-" + from + "_to_" + to + "." + format;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(bUrl); }, 2000);
+          msg.textContent = "✓ 导出完成：" + a.download;
+          return;
+        } catch (e) {
+          location.href = url;
+          return;
+        }
+      }
+      msg.textContent = "导出失败 (HTTP " + xhr.status + ")";
+    };
+    xhr.send();
+  }
+
+  document.getElementById("btn-bind").addEventListener("click", testAndSync);
+  document.getElementById("btn-mask").addEventListener("click", function () {
+    var el = document.getElementById("in-token");
+    el.type = (el.type === "password") ? "text" : "password";
+  });
+  document.getElementById("btn-clear-tok").addEventListener("click", function () {
+    document.getElementById("in-token").value = "";
+    setToken("");
+    refreshUI();
+    document.getElementById("sync-result").textContent = "已清除本机口令，恢复纯本地模式。";
+  });
+
+  document.getElementById("opt-full").addEventListener("click", function () { cfg.airy = false; refreshUI(); });
+  document.getElementById("opt-airy").addEventListener("click", function () { cfg.airy = true; refreshUI(); });
+  document.getElementById("scale-group").addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute("data-sc") !== null) {
+      cfg.scaleIdx = Number(t.getAttribute("data-sc"));
+      refreshUI();
+    }
+  });
+  document.getElementById("opt-invert").addEventListener("click", function () { cfg.invert = !cfg.invert; refreshUI(); });
+  document.getElementById("opt-flash").addEventListener("click", function () { cfg.autoFlash = !cfg.autoFlash; refreshUI(); });
+  document.getElementById("btn-save-pref").addEventListener("click", function () {
+    cfg.msTitle = document.getElementById("in-ms-title").value.trim();
+    cfg.msDate = document.getElementById("in-ms-date").value.trim();
+    saveCfg(cfg);
+    document.getElementById("pref-msg").textContent = "✓ 画面与倒计时偏好已保存，返回主页即生效。";
+  });
+
+  document.getElementById("btn-e-daily").addEventListener("click", function () { doExport("daily", "csv"); });
+  document.getElementById("btn-e-wide").addEventListener("click", function () { doExport("wide_daily", "csv"); });
+  document.getElementById("btn-e-events").addEventListener("click", function () { doExport("events", "csv"); });
+  document.getElementById("btn-e-json").addEventListener("click", function () { doExport("both", "json"); });
+
+  refreshUI();
+})();
+</script>
+</body>
+</html>
