@@ -5,30 +5,45 @@
 ## 特性
 - **零滚动铜版画一屏版式**：开放式顶栏融合、一键「疏朗 / 全景」切换、零动画、零外链字体/CDN（在武汉网络环境秒开）。
 - **纯本地天象历算 + 边缘气象聚合**：离线计算武汉（`30.5928°N, 114.3055°E`）太阳高度弧、日出日落、月相、农历干支与二十四节气七十二候；通过 `/api/data` 在 Cloudflare 边缘聚合武汉气象、AQI 与汇率。
-- **Cloudflare D1 事件溯源存储（`/api/keel`）**：
+- **Cloudflare D1 通用指标与事件溯源存储（`/api/keel` · 支持扩展至 50～100+ 指标与多台独立 Kindle）**：
   - 每次点击 0 毫秒本地反馈并写入 `localStorage` 缓存与离线队列，后台异步同步至 D1；
-  - 保留每次打卡的独立事件与精确时间戳（`keel_events`），同时按武汉时间（`Asia/Shanghai`）确定性汇总每日状态（`keel_daily`）；
-  - `event_id` 主键幂等去重、字段级合并与饮水增量叠加，支持断网补传与多台 Kindle / Mac / 手机共享而不互相覆盖；
-  - 首次配置口令时自动迁移当前设备已有本地 `localStorage` 历史记录；
+  - 通过指标注册表 `metric_defs` 统一定义任意生活/工作指标的数据类型（`integer` / `float` / `boolean` / `enum` / `text`）、单位、取值边界与汇总方式（`sum` / `last` / `max` / `min` / `avg` / `count`）；
+  - 保留每次打卡的独立事件与精确时间戳（`keel_events`），按 `(day_date, metric_key)` 确定性折叠生成通用每日汇总（`metric_daily`），并持续双写兼容 `keel_daily`；
+  - 通过 `terminal_devices` 与 `?board=<id>` 看板组支持多台独立 Kindle / Mac / 手机共享或分屏订阅指标，互不覆盖；
   - 接口强制校验 Cloudflare Pages 加密环境变量 `KEEL_AUTH_TOKEN`，前端公开源码不包含任何凭证。
 
-## 数据导出与查询接口（`/api/keel`）
+## 数据查询、导出与指标注册接口（`/api/keel`）
 需在请求头携带 `Authorization: Bearer <KEEL_AUTH_TOKEN>`（或在浏览器 `?` 设置面板配置一次口令后直接点击下载）：
 
 ```bash
-# 1. 查询/导出每日汇总 CSV（任意日期范围）
+# 1. 导出经典每日汇总 CSV（向后兼容）
 curl -H "Authorization: Bearer <YOUR_TOKEN>" \
   "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=daily&format=csv&download=1" \
   -o wuhan-daily.csv
 
-# 2. 查询/导出每次打卡独立事件明细 CSV
+# 2. 导出通用指标宽表 CSV（每行一日、每列一个指标，适合 Excel/Numbers）
+curl -H "Authorization: Bearer <YOUR_TOKEN>" \
+  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=wide_daily&format=csv&download=1" \
+  -o wuhan-wide.csv
+
+# 3. 导出通用指标长表 CSV（含单位、类型、样本数、日最值，适合 Pandas/SQL）
+curl -H "Authorization: Bearer <YOUR_TOKEN>" \
+  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=metrics_daily&format=csv&download=1" \
+  -o wuhan-metrics-long.csv
+
+# 4. 导出每次打卡独立事件明细 CSV（支持 metrics=、category=、board=、device= 过滤）
 curl -H "Authorization: Bearer <YOUR_TOKEN>" \
   "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=events&format=csv&download=1" \
   -o wuhan-events.csv
 
-# 3. 导出完整 JSON（同时包含 daily 与 events）
+# 5. 查看全部已注册指标定义与多台终端设备状态
 curl -H "Authorization: Bearer <YOUR_TOKEN>" \
-  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=both&format=json"
+  "https://wuhan-almanac.pages.dev/api/keel?type=meta"
+
+# 6. 新增/更新自定义生活或工作指标定义（无需改表结构）
+curl -X POST -H "Authorization: Bearer <YOUR_TOKEN>" -H "Content-Type: application/json" \
+  "https://wuhan-almanac.pages.dev/api/keel" \
+  -d '{"action":"upsert_metrics","metrics":[{"metricKey":"deep_work_min","labelZh":"深度工作","category":"work","dataType":"integer","unit":"min","aggMode":"sum","defaultVal":0,"minNum":0,"boards":["work"]}]}'
 ```
 
 ## Kindle Paperwhite 常亮使用步骤

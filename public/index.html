@@ -799,8 +799,8 @@ body.airy .epi-en { font-size: 0.7rem; }
 }
 .sync-form {
   display: grid;
-  grid-template-columns: 1fr 90px;
-  gap: 6px;
+  grid-template-columns: 1fr 78px 66px;
+  gap: 5px;
   margin-top: 6px;
 }
 .sync-form input, .exp-dates input {
@@ -1044,8 +1044,9 @@ body.airy .epi-en { font-size: 0.7rem; }
     <h3>四、云端同步 (Cloudflare D1) 与数据导出</h3>
     <p>打卡按武汉时间（Asia/Shanghai）保留每次独立事件时间戳，支持断网补传与多设备去重合并。凭证仅存于当前设备本地。</p>
     <div class="sync-form">
-      <input type="password" id="in-sync-token" placeholder="输入同步口令（或通过 #token= 一次导入）" autocomplete="off">
+      <input type="password" id="in-sync-token" placeholder="同步口令（或 #token= 一次导入）" autocomplete="off">
       <input type="text" id="in-dev-label" placeholder="设备名" maxlength="20">
+      <input type="text" id="in-board-id" placeholder="看板组" maxlength="24">
     </div>
     <div class="sync-meta" id="sync-status-line">同步状态：未配置口令（仅本地存储）</div>
     <div class="exp-dates">
@@ -1053,9 +1054,10 @@ body.airy .epi-en { font-size: 0.7rem; }
       <input type="date" id="ex-to" aria-label="结束日期">
     </div>
     <div class="exp-btns">
-      <button type="button" id="btn-exp-daily-csv">下载每日汇总 CSV</button>
-      <button type="button" id="btn-exp-events-csv">下载打卡明细 CSV</button>
-      <button type="button" id="btn-exp-json">导出完整 JSON</button>
+      <button type="button" id="btn-exp-daily-csv">每日汇总 CSV</button>
+      <button type="button" id="btn-exp-wide-csv">通用宽表 CSV</button>
+      <button type="button" id="btn-exp-events-csv">打卡明细 CSV</button>
+      <button type="button" id="btn-exp-json">完整 JSON</button>
     </div>
     <div class="modal-actions">
       <button id="btn-force-sync">立即同步实况与云端</button>
@@ -1316,6 +1318,11 @@ body.airy .epi-en { font-size: 0.7rem; }
     try { localStorage.setItem("wuhan_almanac_migrated_v1", JSON.stringify(map)); } catch (e) {}
   }
 
+  function sanitizeBoardId(raw) {
+    var s = String(raw || "home").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    return s ? s.slice(0, 32) : "home";
+  }
+
   function loadSettings() {
     var def = {
       invert: false,
@@ -1324,7 +1331,8 @@ body.airy .epi-en { font-size: 0.7rem; }
       autoFlash: true,
       msTitle: "立春 · 岁首新章",
       msDate: "2027-02-04",
-      deviceLabel: detectDefaultDeviceLabel()
+      deviceLabel: detectDefaultDeviceLabel(),
+      boardId: "home"
     };
     try {
       var raw = localStorage.getItem("wuhan_almanac_cfg_v1");
@@ -1337,6 +1345,9 @@ body.airy .epi-en { font-size: 0.7rem; }
     } catch (e) {}
     if (/[?&]airy=1/.test(location.search)) def.airy = true;
     else if (/[?&]airy=0/.test(location.search)) def.airy = false;
+    var bm = (location.search || "").match(/[?&]board=([a-zA-Z0-9_-]+)/);
+    if (bm && bm[1]) def.boardId = sanitizeBoardId(bm[1]);
+    else def.boardId = sanitizeBoardId(def.boardId);
     return def;
   }
 
@@ -2435,24 +2446,43 @@ body.airy .epi-en { font-size: 0.7rem; }
     return "evt_" + tsMs + "_" + getDeviceId() + "_" + state.evtSeq + "_" + rnd;
   }
 
-  function enqueueKeelEvent(dayStr, field, op, deltaInt, valueInt, valueText) {
+  function enqueueMetricEvent(dayStr, metricKey, op, opts) {
+    var o = opts || {};
     var tsMs = Date.now();
     var outbox = loadOutbox();
+    var deltaNum = o.deltaNum !== undefined ? o.deltaNum : (o.deltaInt || 0);
+    var valueNum = o.valueNum !== undefined ? o.valueNum : (o.valueInt !== undefined ? o.valueInt : null);
     outbox.push({
       eventId: makeEventId(tsMs),
       dayDate: dayStr,
       tsMs: tsMs,
       deviceId: getDeviceId(),
       deviceLabel: state.settings.deviceLabel || detectDefaultDeviceLabel(),
-      field: field,
+      boardId: sanitizeBoardId(state.settings.boardId),
+      field: metricKey,
+      metric: metricKey,
       op: op,
-      deltaInt: deltaInt || 0,
-      valueInt: valueInt !== undefined ? valueInt : null,
-      valueText: valueText !== undefined ? valueText : null
+      deltaInt: Math.round(Number(deltaNum) || 0),
+      deltaNum: Number(deltaNum) || 0,
+      valueInt: valueNum !== null ? Math.round(Number(valueNum)) : null,
+      valueNum: valueNum !== null ? Number(valueNum) : null,
+      valueText: o.valueText !== undefined ? o.valueText : null,
+      unit: o.unit || ""
     });
     saveOutbox(outbox);
     updateSyncIndicators();
     scheduleKeelSync(350);
+  }
+
+  function enqueueKeelEvent(dayStr, field, op, deltaInt, valueInt, valueText) {
+    enqueueMetricEvent(dayStr, field, op, {
+      deltaInt: deltaInt,
+      deltaNum: deltaInt,
+      valueInt: valueInt,
+      valueNum: valueInt,
+      valueText: valueText,
+      unit: field === "water" ? "杯" : ""
+    });
   }
 
   function migrateExistingLocalRecords() {
@@ -2656,6 +2686,9 @@ body.airy .epi-en { font-size: 0.7rem; }
                 var merged = applyPendingEventsOverState(res.today, res.today.dayDate, remaining);
                 try {
                   localStorage.setItem("wuhan_almanac_keel_" + res.today.dayDate, JSON.stringify(merged));
+                  if (res.metrics) {
+                    localStorage.setItem("wuhan_almanac_metrics_" + res.today.dayDate, JSON.stringify(res.metrics));
+                  }
                 } catch (e) {}
                 var now = new Date();
                 renderKeelbook(now, wuhanSunTimes(now));
@@ -2683,6 +2716,7 @@ body.airy .epi-en { font-size: 0.7rem; }
       xhr.send(JSON.stringify({
         deviceId: getDeviceId(),
         deviceLabel: state.settings.deviceLabel || detectDefaultDeviceLabel(),
+        board: sanitizeBoardId(state.settings.boardId),
         day: todayStr,
         events: batch
       }));
@@ -2820,6 +2854,7 @@ body.airy .epi-en { font-size: 0.7rem; }
       document.getElementById("in-ms-date").value = state.settings.msDate || "";
       document.getElementById("in-sync-token").value = getSyncToken();
       document.getElementById("in-dev-label").value = state.settings.deviceLabel || detectDefaultDeviceLabel();
+      document.getElementById("in-board-id").value = sanitizeBoardId(state.settings.boardId);
       var todayStr = shanghaiDateKey(new Date());
       var monthAgoStr = shanghaiDateKey(new Date(Date.now() - 29 * 86400000));
       if (!document.getElementById("ex-from").value) document.getElementById("ex-from").value = monthAgoStr;
@@ -2835,6 +2870,7 @@ body.airy .epi-en { font-size: 0.7rem; }
       state.settings.msTitle = document.getElementById("in-ms-title").value.trim();
       state.settings.msDate = document.getElementById("in-ms-date").value;
       state.settings.deviceLabel = document.getElementById("in-dev-label").value.trim() || detectDefaultDeviceLabel();
+      state.settings.boardId = sanitizeBoardId(document.getElementById("in-board-id").value);
       setSyncToken(document.getElementById("in-sync-token").value);
       saveSettings();
       modal.className = "";
@@ -2851,6 +2887,9 @@ body.airy .epi-en { font-size: 0.7rem; }
 
     document.getElementById("btn-exp-daily-csv").addEventListener("click", function () {
       triggerDataExport("daily", "csv");
+    });
+    document.getElementById("btn-exp-wide-csv").addEventListener("click", function () {
+      triggerDataExport("wide_daily", "csv");
     });
     document.getElementById("btn-exp-events-csv").addEventListener("click", function () {
       triggerDataExport("events", "csv");

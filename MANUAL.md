@@ -93,9 +93,12 @@
 - `wuhan_almanac_outbox_v1`：断网待传事件队列（上限 2000 条）。
 - `wuhan_almanac_migrated_v1`：本机旧记录迁移完成日期表。
 
-### Cloudflare D1（`wuhan-almanac-db` · APAC）
-- **`keel_events`**（明细表）：`event_id (PK)`, `day_date`, `event_ts_ms`, `event_time_cst`, `received_ts_ms`, `device_id`, `device_label`, `field`, `op`, `delta_int`, `value_int`, `value_text`。
-- **`keel_daily`**（汇总表）：`day_date (PK)`, `water`, `move`, `craft`, `sleep`, `sounding`, `event_count`, `first_event_ts_ms`, `last_event_ts_ms`, `updated_time_cst`。
+### Cloudflare D1（`wuhan-almanac-db` · APAC · v2 通用 50–100+ 指标模型）
+- **`metric_defs`**（指标注册表）：`metric_key (PK)`, `label_zh`, `category`, `data_type (integer|float|boolean|enum|text)`, `unit`, `agg_mode (sum|last|max|min|avg|count)`, `default_json`, `min_num`, `max_num`, `step_num`, `enum_json`, `boards_json`, `sort_order`, `active`, `updated_time_cst`。新增指标无需改表结构，通过 `POST /api/keel`（`action: "upsert_metrics"`）注册即可，也支持未注册合法键名自动推断入表。
+- **`keel_events`**（统一事件明细表）：`event_id (PK)`, `day_date`, `event_ts_ms`, `event_time_cst`, `received_ts_ms`, `device_id`, `device_label`, `board_id`, `field (metric_key)`, `op`, `delta_int`, `delta_num`, `value_int`, `value_num`, `value_text`, `unit`, `note`；建有复合索引 `(day_date, field, event_ts_ms, event_id)`，100 指标下每次打卡只折叠被触发的单个 `(day_date, metric_key)`。
+- **`metric_daily`**（通用窄表每日汇总）：`PRIMARY KEY (day_date, metric_key)`，保存 `value_num`, `value_text`, `unit`, `sample_count`, `event_count`, `min_num`, `max_num`, `sum_num`, `last_num`, `first_event_ts_ms`, `last_event_ts_ms`, `last_device_id`, `updated_time_cst`。
+- **`terminal_devices`**（多终端注册表）：`device_id (PK)`, `device_label`, `board_id`, `subscribed_metrics_json`, `first_seen_cst`, `last_seen_cst`, `last_seen_ts_ms`；不同 Kindle 可通过 `?board=home` / `?board=work` 订阅不同指标组并共享同一 D1 数据库（空拉取心跳每 15 分钟节流一次写盘）。
+- **`keel_daily`**（经典 5 项向后兼容汇总表）：当 5 项核心指标（`water, move, craft, sleep, sounding`）更新时自动同步维护，保证旧接口与已有查询 100% 兼容。
 
 ### 合并规则要点
 - `water`：逐杯累加（`delta +1`，上限 4）；满 4 再点写入 `reset` 归零；`migrate` 仅在当日尚无实时饮水事件时生效。
@@ -110,22 +113,32 @@
 
 1. **自动迁移**：在存有旧记录的原设备浏览器填入同步口令保存，客户端自动扫描未迁移日期，按非默认字段生成固定 ID `mig_<deviceId>_<day>_<field>`（时间戳取当天 `00:00:01+08:00` 占位值），每批最多 120 条上传，剩余项 `1.2s` 后续传。
 2. **清除缓存前核对**：先确认原设备无「待补传」，再导出一份完整 JSON 抽查旧日期；旧记录迁移占位时间不可用来推断实际饮水时刻。
-3. **导出接口（`GET /api/keel`）**：支持 `from`、`to`（`YYYY-MM-DD`，默认近 30 天）、`type`（`daily | events | both`）、`format`（`json | csv`）、`download=1`（CSV 自动附 UTF-8 BOM）。
+3. **导出接口（`GET /api/keel`）**：支持 `from`、`to`（`YYYY-MM-DD`，默认近 30 天）、过滤参数 `metrics=` / `category=` / `board=` / `device=`、`type`（`daily | metrics_daily | wide_daily | events | meta | both`）、`format`（`json | csv`）、`download=1`（CSV 自动附 UTF-8 BOM）。
 
 ```bash
-# 每日汇总 CSV
+# 1. 经典每日汇总 CSV（5 项核心指标）
 curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
   "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=daily&format=csv&download=1" \
   -o wuhan-daily.csv
 
-# 逐条打卡明细 CSV
+# 2. 通用指标宽表 CSV（每行一日、每列一个指标）
+curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
+  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=wide_daily&format=csv&download=1" \
+  -o wuhan-wide.csv
+
+# 3. 通用指标长表 CSV（含单位、类型、样本数、日最值）
+curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
+  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=metrics_daily&format=csv&download=1" \
+  -o wuhan-metrics-long.csv
+
+# 4. 逐条打卡明细 CSV
 curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
   "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=events&format=csv&download=1" \
   -o wuhan-events.csv
 
-# 完整 JSON（含 daily + events）
+# 5. 查看全部指标定义与多台终端在线状态
 curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
-  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=both&format=json"
+  "https://wuhan-almanac.pages.dev/api/keel?type=meta"
 ```
 
 ---
