@@ -50,7 +50,7 @@ body {
 .sheet-wrap {
   width: 100%;
   height: var(--app-h);
-  padding: 5px;
+  padding: 0 6px 5px;
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -65,6 +65,7 @@ body {
   .sheet-wrap {
     max-width: calc(var(--app-h) * 0.755);
     margin: 0 auto;
+    padding: 4px 6px 5px;
     border-left: 2px solid var(--ink);
     border-right: 2px solid var(--ink);
   }
@@ -73,8 +74,11 @@ body {
 .frame {
   flex: 1;
   min-height: 0;
-  border: 2.5px solid var(--ink);
-  padding: 3px;
+  border-top: 0;
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2.5px solid var(--ink);
+  padding: 0 3px 3px;
   display: flex;
   flex-direction: column;
   background: var(--paper);
@@ -82,7 +86,10 @@ body {
 .inner-frame {
   flex: 1;
   min-height: 0;
-  border: 1px solid var(--ink);
+  border-top: 0;
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -123,8 +130,8 @@ button.active, button:active {
   display: flex;
   align-items: stretch;
   justify-content: space-between;
-  border-bottom: 2px solid var(--ink);
-  padding: 4px 8px 4px;
+  border-bottom: 3px double var(--ink);
+  padding: 3px 8px 4px;
   gap: 6px;
 }
 .mast-left {
@@ -208,8 +215,14 @@ button.active, button:active {
 }
 .mast-tools {
   display: flex;
-  gap: 3px;
+  gap: 2px;
   margin-top: 2px;
+  flex-wrap: nowrap;
+}
+.mast-tools button {
+  white-space: nowrap;
+  padding: 1px 4px;
+  font-size: 0.58rem;
 }
 
 /* ================= BAND 2: HERO DIPTYCH (~37%) ================= */
@@ -677,6 +690,38 @@ button.active, button:active {
   letter-spacing: 0.04em;
 }
 
+/* ================= AIRY DESK MODE (疏朗大字版) ================= */
+body.airy .band-tz { display: none; }
+body.airy .fx-strip { display: none; }
+body.airy .band-mast { padding: 3px 8px 4px; }
+body.airy .mast-date { font-size: 1.2rem; }
+body.airy .mast-lunar { font-size: 0.68rem; }
+body.airy .mast-title { font-size: 1.28rem; }
+body.airy .mast-clock { font-size: 1.38rem; }
+body.airy .mast-term { font-size: 0.66rem; }
+body.airy .band-hero { flex: 4.1 1 0; }
+body.airy .band-life { flex: 2.9 1 0; }
+body.airy .band-ballast { flex: 1.45 1 0; padding: 5px 9px 4px; }
+body.airy .plate-hdr b, body.airy .keel-hdr b { font-size: 0.78rem; }
+body.airy .wx-temp { font-size: 3rem; }
+body.airy .wx-cond { font-size: 0.98rem; }
+body.airy #wx-hl, body.airy #wx-hum { font-size: 0.66rem; }
+body.airy .wx-cue { font-size: 0.76rem; line-height: 1.32; }
+body.airy .wx-day { font-size: 0.66rem; }
+body.airy .wx-day b { font-size: 0.68rem; }
+body.airy .wx-day .d-rng { font-size: 0.66rem; }
+body.airy .cal-tbl th { font-size: 0.62rem; }
+body.airy .cal-tbl td { font-size: 0.76rem; padding: 2px 0; }
+body.airy .ms-row { font-size: 0.68rem; }
+body.airy .keel-grid { gap: 6px; }
+body.airy .k-tile { padding: 6px 8px; }
+body.airy .k-tile .kt-name { font-size: 0.86rem; }
+body.airy .k-tile .kt-sub { font-size: 0.62rem; }
+body.airy .k-tile .kt-ico { width: 26px; height: 26px; flex: 0 0 26px; }
+body.airy .seal-btn { flex: 0 0 38px; height: 38px; font-size: 0.72rem; }
+body.airy .epi-zh { font-size: 0.98rem; line-height: 1.38; }
+body.airy .epi-en { font-size: 0.7rem; }
+
 /* ================= E-INK ANTI-GHOSTING FLASH & MODAL ================= */
 #flash-layer {
   position: fixed;
@@ -820,6 +865,7 @@ button.active, button:active {
             <span class="mast-clock" id="m-clock">18:05</span>
           </div>
           <div class="mast-tools">
+            <button id="btn-airy" title="切换疏朗大字版 / 全景详版">疏朗</button>
             <button id="btn-flash" title="黑白反色清屏除残影">清屏</button>
             <button id="btn-invert" title="反色夜间模式">反色</button>
             <button id="btn-scale" title="调整字号比例">A±</button>
@@ -1131,6 +1177,7 @@ button.active, button:active {
   function loadSettings() {
     var def = {
       invert: false,
+      airy: false,
       scaleIdx: 1, // 0:92%, 1:100%, 2:108%, 3:116%
       autoFlash: true,
       msTitle: "立春 · 岁首新章",
@@ -1145,6 +1192,8 @@ button.active, button:active {
         }
       }
     } catch (e) {}
+    if (/[?&]airy=1/.test(location.search)) def.airy = true;
+    else if (/[?&]airy=0/.test(location.search)) def.airy = false;
     return def;
   }
 
@@ -2092,8 +2141,14 @@ button.active, button:active {
     var scales = [92, 100, 108, 116];
     var pct = scales[state.settings.scaleIdx % scales.length];
     document.documentElement.style.fontSize = (16 * pct / 100).toFixed(2) + "px";
-    document.body.className = state.settings.invert ? "invert" : "";
+    var cls = [];
+    if (state.settings.invert) cls.push("invert");
+    if (state.settings.airy) cls.push("airy");
+    document.body.className = cls.join(" ");
     document.getElementById("btn-invert").className = state.settings.invert ? "active" : "";
+    var airyBtn = document.getElementById("btn-airy");
+    airyBtn.className = state.settings.airy ? "active" : "";
+    airyBtn.textContent = state.settings.airy ? "全景" : "疏朗";
   }
 
   function syncViewportHeight() {
@@ -2232,6 +2287,12 @@ button.active, button:active {
 
   function bindEvents() {
     window.addEventListener("resize", syncViewportHeight);
+
+    document.getElementById("btn-airy").addEventListener("click", function () {
+      state.settings.airy = !state.settings.airy;
+      saveSettings();
+      applyVisualSettings();
+    });
 
     document.getElementById("btn-flash").addEventListener("click", triggerFlash);
 
