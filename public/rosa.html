@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>罗莎的博物手帐 · ROSA'S FIELD NOTES</title>
+<meta name="description" content="给 Rosa 定制的武汉日常博物手帐：今日天空与月相、橘宝角落、轻打卡标本夹、期待倒数与每日自然小好奇。彩色水彩调色，同时深度适配黑白墨水屏。">
+<style>
+/* ==========================================================================
+   罗莎的博物手帐 · ROSA'S FIELD NOTES · WUHAN
+   风格：博物手帐风 (Naturalist Sketchbook)
+   配色：暖棉纸 + 铁胆墨线 + Rosa 琥珀 + 橘宝姜橘 + 苔绿 + 江天青
+   墨水屏适配：所有状态切换同时改变线宽、双线框、排线与 ✓ 印章，支持一键「墨水」纯黑白模式
+   ========================================================================== */
+:root {
+  --paper: #f7f3e8;
+  --card: #fcfaf3;
+  --sunk: #ede6d6;
+  --ink: #1a1815;
+  --ink2: #433d35;
+  --mute: #6b6356;
+  --rule: #c5b89f;
+  --hair: #dcd2be;
+
+  --amber: #c9922a;
+  --amber-bg: #f8edd4;
+  --ginger: #d4712a;
+  --ginger-bg: #fbe8d8;
+  --sage: #467050;
+  --sage-bg: #e3f0e5;
+  --sky: #2d5d72;
+  --sky-bg: #e1eef4;
+
+  --app-h: 100vh;
+  --serif-cn: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --sans-cn: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+}
+
+/* Pure B&W High-Contrast E-Ink Mode (one-tap or ?mono=1) */
+body.mono-eink {
+  --paper: #ffffff;
+  --card: #ffffff;
+  --sunk: #f0f0f0;
+  --ink: #000000;
+  --ink2: #1c1c1c;
+  --mute: #4a4a4a;
+  --rule: #333333;
+  --hair: #999999;
+
+  --amber: #000000;
+  --amber-bg: #ffffff;
+  --ginger: #000000;
+  --ginger-bg: #ffffff;
+  --sage: #000000;
+  --sage-bg: #ffffff;
+  --sky: #000000;
+  --sky-bg: #ffffff;
+}
+
+/* Night / Inverted Mode */
+body.night {
+  --paper: #14171a;
+  --card: #1b2025;
+  --sunk: #232930;
+  --ink: #eee8dc;
+  --ink2: #c5beb0;
+  --mute: #92989e;
+  --rule: #464f58;
+  --hair: #2f373f;
+
+  --amber: #e2b154;
+  --amber-bg: #2e2618;
+  --ginger: #eb9358;
+  --ginger-bg: #322218;
+  --sage: #82b58d;
+  --sage-bg: #1c2c20;
+  --sky: #83b9cf;
+  --sky-bg: #192931;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+}
+
+html {
+  font-size: 16px;
+  height: 100%;
+  background: var(--paper);
+}
+html.s-0 { font-size: 14.5px; }
+html.s-1 { font-size: 16px; }
+html.s-2 { font-size: 17.5px; }
+html.s-3 { font-size: 19px; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif-cn);
+  height: var(--app-h);
+  width: 100%;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ================= OUTER SKETCHBOOK FRAME (OPEN TOP FOR KINDLE BAR) ================= */
+.sheet-wrap {
+  width: 100%;
+  height: var(--app-h);
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 7px 7px;
+  display: flex;
+  flex-direction: column;
+}
+
+.frame {
+  flex: 1;
+  min-height: 0;
+  border-top: 0;
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  padding: 0 3px 3px;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+.inner-frame {
+  flex: 1;
+  min-height: 0;
+  border-top: 0;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 5px 10px 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* ================= BAND 1: SKETCHBOOK MASTHEAD ================= */
+.band-mast {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2.5px double var(--ink);
+}
+
+.mast-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.mast-date {
+  font-size: 1.06rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+.mast-sub-date {
+  font-size: 0.7rem;
+  color: var(--ink2);
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.mast-center {
+  text-align: center;
+  padding: 0 6px;
+}
+.mast-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.mast-title {
+  font-size: 1.38rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.mast-en {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  color: var(--amber);
+  font-weight: 700;
+  margin-top: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mast-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.mast-clock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.mast-city {
+  font-size: 0.66rem;
+  color: var(--sky);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.mast-clock {
+  font-family: var(--mono);
+  font-size: 1.18rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.mast-tools {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+.mast-tools button {
+  font-family: var(--sans-cn);
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: var(--card);
+  color: var(--ink);
+  border: 1.2px solid var(--ink);
+  padding: 2px 5px;
+  line-height: 1.15;
+  cursor: pointer;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.mast-tools button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ================= BAND 2: NATURALIST DIPTYCH (SKY & JUBAO) ================= */
+.band-hero {
+  flex: 1.15 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 9px;
+}
+
+.plate {
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.plate-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+  gap: 6px;
+}
+.plate-hdr b {
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.plate-hdr .en-tag {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--mute);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Left Plate: Sky Window + Weather Stats + 4-Day Mini Forecast */
+.sky-main {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 8px;
+  align-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.sky-window-box {
+  width: 112px;
+  height: 116px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sky-window-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sky-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.sky-temp-row {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.sky-temp {
+  font-family: var(--mono);
+  font-size: 2.15rem;
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.sky-cond {
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: var(--sky);
+}
+.sky-hl {
+  font-size: 0.76rem;
+  color: var(--ink2);
+  font-family: var(--mono);
+}
+.sky-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.pill-badge {
+  display: inline-block;
+  font-family: var(--sans-cn);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border: 1.2px solid var(--ink);
+  background: var(--sage-bg);
+  color: var(--ink);
+}
+.pill-badge.sky { background: var(--sky-bg); }
+.pill-badge.amber { background: var(--amber-bg); }
+
+.sky-sun-line {
+  font-size: 0.68rem;
+  color: var(--ink2);
+  font-family: var(--mono);
+}
+
+.wx-4days {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--rule);
+}
+.wx-day-chip {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  padding: 3px 3px 2px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.wx-day-chip .wd-lbl {
+  font-size: 0.64rem;
+  font-weight: 900;
+  color: var(--ink2);
+}
+.wx-day-chip .wd-ico {
+  width: 20px;
+  height: 16px;
+  display: block;
+}
+.wx-day-chip .wd-rng {
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Right Plate: Jubao Corner + Outing Tip + Morning/Afternoon/Evening Trio */
+.jubao-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ginger-bg);
+  border: 1.2px solid var(--ink);
+  padding: 3px 6px;
+  position: relative;
+}
+body.mono-eink .jubao-stage {
+  background: #ffffff;
+}
+.jubao-stage svg {
+  width: 100%;
+  height: 100%;
+  max-height: 112px;
+  display: block;
+}
+
+.outing-tip {
+  margin-top: 5px;
+  padding: 5px 7px;
+  border-left: 3px solid var(--amber);
+  border-top: 1px solid var(--hair);
+  border-right: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  background: var(--amber-bg);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--ink);
+}
+body.mono-eink .outing-tip {
+  border-left-color: #000000;
+  background: #ffffff;
+}
+
+.day-trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 5px;
+}
+.trio-chip {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  padding: 2px 4px;
+  text-align: center;
+  font-size: 0.66rem;
+  line-height: 1.25;
+}
+.trio-chip b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+
+/* ================= BAND 3: SPECIMEN CHECK-INS & MOOD ================= */
+.band-specimens {
+  flex: 1 1 0;
+  min-height: 0;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  padding: 6px 8px 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.spec-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 4px;
+  flex-wrap: wrap;
+}
+.spec-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.spec-title b {
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.spec-title span {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--mute);
+  letter-spacing: 0.1em;
+}
+
+.mood-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.mood-lbl {
+  font-size: 0.68rem;
+  color: var(--ink2);
+  font-weight: 700;
+  margin-right: 2px;
+}
+.mood-btn {
+  font-family: var(--sans-cn);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.2px solid var(--rule);
+  padding: 2px 7px;
+  cursor: pointer;
+  border-radius: 0;
+  line-height: 1.2;
+}
+.mood-btn.on {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+
+.spec-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.spec-card {
+  position: relative;
+  border: 1.5px dashed var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px 6px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 0;
+  font-family: var(--serif-cn);
+  min-height: 0;
+}
+.spec-card.done {
+  border: 2.2px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -4px;
+  background: var(--sage-bg);
+}
+.spec-card.done.c-water { background: var(--sky-bg); }
+.spec-card.done.c-jubao { background: var(--ginger-bg); }
+.spec-card.done.c-ukulele { background: var(--amber-bg); }
+.spec-card.done.c-read { background: var(--sage-bg); }
+
+body.mono-eink .spec-card.done {
+  background: #ffffff;
+}
+
+.spec-seal {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  color: var(--mute);
+  background: var(--card);
+}
+.spec-card.done .spec-seal {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.spec-svg {
+  width: 68px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.spec-svg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.spec-name {
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.15;
+}
+.spec-en {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  color: var(--mute);
+  text-transform: uppercase;
+}
+.spec-state {
+  font-family: var(--sans-cn);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink2);
+  margin-top: 1px;
+}
+.spec-card.done .spec-state {
+  color: var(--ink);
+  font-weight: 900;
+}
+
+/* Water 4-droplet progress dots */
+.water-dots {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 1px;
+}
+.w-dot {
+  width: 9px;
+  height: 9px;
+  border: 1.4px solid var(--ink);
+  background: var(--card);
+  display: inline-block;
+}
+.w-dot.on {
+  background: var(--sky);
+}
+body.mono-eink .w-dot.on {
+  background: #000000;
+}
+
+/* ================= BAND 4: COUNTDOWN × DAILY CURIOSITY ================= */
+.band-bottom {
+  flex: 0.92 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.bottom-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 9px;
+}
+
+.count-box, .curio-box {
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 7-day Week Ribbon */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin: 3px 0 5px;
+}
+.wk-cell {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  text-align: center;
+  padding: 3px 1px;
+  line-height: 1.15;
+}
+.wk-cell .wk-d {
+  display: block;
+  font-size: 0.62rem;
+  color: var(--mute);
+  font-weight: 700;
+}
+.wk-cell .wk-n {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+.wk-cell.wknd {
+  background: var(--amber-bg);
+  border-color: var(--amber);
+}
+body.mono-eink .wk-cell.wknd {
+  background: #ffffff;
+  border-style: dashed;
+  border-color: #000000;
+}
+.wk-cell.today {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1.5px solid var(--ink);
+}
+.wk-cell.today .wk-d { color: var(--paper); }
+
+.cd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cd-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-top: 1px dotted var(--rule);
+  padding-top: 4px;
+  font-size: 0.76rem;
+}
+.cd-row b { font-weight: 900; }
+.cd-num {
+  font-family: var(--mono);
+  font-weight: 900;
+  font-size: 0.84rem;
+  padding: 1px 6px;
+  border: 1.2px solid var(--ink);
+  background: var(--amber-bg);
+  white-space: nowrap;
+}
+body.mono-eink .cd-num { background: #ffffff; }
+
+/* Curiosity Card */
+.family-note {
+  background: var(--ginger-bg);
+  border: 1.2px solid var(--ink);
+  padding: 3px 6px;
+  font-size: 0.73rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+  display: none;
+}
+.family-note.show { display: block; }
+body.mono-eink .family-note { background: #ffffff; }
+
+.curio-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.curio-q {
+  font-size: 0.88rem;
+  font-weight: 900;
+  line-height: 1.38;
+  color: var(--ink);
+}
+.curio-a {
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: var(--ink2);
+  padding: 4px 7px;
+  border-left: 3px solid var(--sage);
+  background: var(--sage-bg);
+  display: none;
+}
+.curio-a.open { display: block; }
+body.mono-eink .curio-a {
+  background: #ffffff;
+  border-left-color: #000000;
+}
+
+.curio-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  gap: 6px;
+}
+.curio-tag {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--mute);
+  letter-spacing: 0.08em;
+}
+.curio-btns {
+  display: flex;
+  gap: 5px;
+}
+.curio-btns button {
+  font-family: var(--sans-cn);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.3px solid var(--ink);
+  padding: 2px 8px;
+  cursor: pointer;
+  border-radius: 0;
+}
+.curio-btns button.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Micro Footer Status Bar */
+.colophon {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--mute);
+  border-top: 1px solid var(--rule);
+  padding-top: 3px;
+  gap: 8px;
+}
+#col-right {
+  cursor: pointer;
+  color: var(--ink2);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* ================= AIRY MODE (?airy=1) ================= */
+body.airy .wx-4days,
+body.airy .day-trio {
+  display: none;
+}
+body.airy .sky-temp { font-size: 2.5rem; }
+body.airy .spec-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+body.airy .spec-svg {
+  width: 58px;
+  height: 48px;
+}
+body.airy .spec-name { font-size: 1rem; }
+body.airy .curio-q { font-size: 0.96rem; }
+
+/* ================= ANTI-GHOSTING FLASH OVERLAY ================= */
+#flash-layer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 9999;
+  display: none;
+  pointer-events: none;
+}
+#flash-layer.black { display: block; background: #000000; }
+#flash-layer.white { display: block; background: #ffffff; }
+
+/* ================= KINDLE-SAFE FULL-FLOW SETTINGS VIEW ================= */
+#modal-bg {
+  display: none;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 14px 12px 28px;
+}
+html.modal-open,
+body.modal-open {
+  height: auto !important;
+  min-height: 100%;
+  overflow: auto !important;
+}
+body.modal-open .sheet-wrap {
+  display: none !important;
+}
+body.modal-open #modal-bg {
+  display: block !important;
+}
+.modal-card {
+  max-width: 660px;
+  margin: 0 auto;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  padding: 14px 16px;
+}
+.modal-card h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 1.08rem;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+.modal-card h3 {
+  font-size: 0.92rem;
+  font-weight: 900;
+  margin: 14px 0 6px;
+  border-left: 3px solid var(--amber);
+  padding-left: 7px;
+}
+.modal-card p {
+  font-size: 0.8rem;
+  color: var(--ink2);
+  line-height: 1.55;
+  margin-bottom: 6px;
+}
+.m-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.m-row3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.m-fld label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.modal-card input[type="text"] {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  padding: 7px 8px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 0;
+}
+.modal-card button {
+  font-family: var(--sans-cn);
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 7px 11px;
+  cursor: pointer;
+  border-radius: 0;
+}
+.modal-card button.primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.m-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.m-status {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  padding: 6px 8px;
+  border: 1.2px dashed var(--ink);
+  background: var(--paper);
+  margin: 6px 0;
+  word-break: break-all;
+}
+.m-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.82rem;
+}
+.m-links a {
+  color: var(--ink);
+  font-weight: 900;
+  text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+  .band-mast { grid-template-columns: 1fr auto; }
+  .mast-center { display: none; }
+  .band-hero, .bottom-grid, .m-row, .m-row3 { grid-template-columns: 1fr; }
+  .spec-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- Global SVG Sketchbook Hatching Patterns (300 PPI Crisp Ink) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch-ink" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="var(--ink)" stroke-width="0.9"/>
+    </pattern>
+    <pattern id="hatch-cross" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M0,0 L5,5 M5,0 L0,5" stroke="var(--ink)" stroke-width="0.7"/>
+    </pattern>
+    <pattern id="dots-ink" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="0.75" fill="var(--ink)"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="sheet-wrap">
+  <div class="frame">
+    <div class="inner-frame">
+
+      <!-- BAND 1: SKETCHBOOK MASTHEAD -->
+      <header class="band-mast">
+        <div class="mast-left">
+          <div class="mast-date" id="m-date">1月2日 · 星期六</div>
+          <div class="mast-sub-date" id="m-sub-date">冬日 · WINTER · DAY 002</div>
+        </div>
+        <div class="mast-center">
+          <div class="mast-title-row">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4,20 C7,12 13,6 20,4" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M9,14 C5,12 5,8 9,8 C11,8 12,11 9,14 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.2"/>
+              <path d="M13,10 C13,6 17,6 18,9 C17,12 14,12 13,10 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.2"/>
+              <circle cx="19" cy="5" r="1.4" fill="var(--amber)" stroke="var(--ink)" stroke-width="0.9"/>
+            </svg>
+            <span class="mast-title">罗莎的博物手帐</span>
+          </div>
+          <div class="mast-en">ROSA'S FIELD NOTES · WUHAN</div>
+        </div>
+        <div class="mast-right">
+          <div class="mast-clock-row">
+            <span class="mast-city">武汉 WUHAN</span>
+            <span class="mast-clock" id="m-clock">00:45</span>
+          </div>
+          <div class="mast-tools">
+            <button type="button" id="btn-airy" title="切换大字疏朗版">疏朗</button>
+            <button type="button" id="btn-mono" title="切换彩绘 / 纯黑白墨水模式">墨水</button>
+            <button type="button" id="btn-flash" title="黑白反色清屏除残影">清屏</button>
+            <button type="button" id="btn-night" title="夜间反色">反色</button>
+            <button type="button" id="btn-scale" title="调整字号">A±</button>
+            <button type="button" id="btn-settings" title="设置、口令与切换看板">设置</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- BAND 2: SKY WINDOW × JUBAO & OUTING -->
+      <section class="band-hero">
+        <!-- Left Plate: Wuhan Sky & Moon Window -->
+        <div class="plate">
+          <div class="plate-hdr">
+            <b>今日天空与月亮</b>
+            <span class="en-tag" id="moon-tag">SKY &amp; MOON</span>
+          </div>
+          <div class="sky-main">
+            <div class="sky-window-box" id="sky-window"></div>
+            <div class="sky-readout">
+              <div class="sky-temp-row">
+                <span class="sky-temp" id="w-temp">--°</span>
+                <span class="sky-cond" id="w-cond">读取天气中</span>
+              </div>
+              <div class="sky-hl" id="w-hl">今日 --° ~ --° · 体感 --°</div>
+              <div class="sky-badges">
+                <span class="pill-badge" id="w-aqi">空气读取中</span>
+                <span class="pill-badge sky" id="w-wind">微风</span>
+              </div>
+              <div class="sky-sun-line" id="w-sun">日出 --:-- · 日落 --:--</div>
+            </div>
+          </div>
+          <div class="wx-4days" id="wx-4days"></div>
+        </div>
+
+        <!-- Right Plate: Jubao's Corner & Kid-Friendly Outing Guide -->
+        <div class="plate">
+          <div class="plate-hdr">
+            <b>橘宝角落与出门贴士</b>
+            <span class="en-tag" id="jubao-tag">JUBAO · OUTING</span>
+          </div>
+          <div class="jubao-stage" id="jubao-scene"></div>
+          <div class="outing-tip" id="outing-tip">正在看看今天武汉窗外的风和云……</div>
+          <div class="day-trio" id="day-trio">
+            <div class="trio-chip"><span>早晨</span><b>--°</b></div>
+            <div class="trio-chip"><span>下午</span><b>--°</b></div>
+            <div class="trio-chip"><span>傍晚</span><b>--°</b></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAND 3: DAILY SPECIMEN LIGHT CHECK-INS & MOOD -->
+      <section class="band-specimens">
+        <div class="spec-top">
+          <div class="spec-title">
+            <b>今日小采集</b>
+            <span>LITTLE THINGS · TAP TO STAMP</span>
+          </div>
+          <div class="mood-bar" id="mood-bar">
+            <span class="mood-lbl">今日心情</span>
+            <button type="button" class="mood-btn" data-mood="sunny">☀ 晴朗</button>
+            <button type="button" class="mood-btn" data-mood="breezy">🍃 自在</button>
+            <button type="button" class="mood-btn" data-mood="cozy">🐱 窝着</button>
+            <button type="button" class="mood-btn" data-mood="curious">✨ 好奇</button>
+          </div>
+        </div>
+        <div class="spec-grid" id="spec-grid"></div>
+      </section>
+
+      <!-- BAND 4: LOOKING FORWARD × DAILY CURIOSITY -->
+      <section class="band-bottom">
+        <div class="bottom-grid">
+          <!-- Left: Week Strip & Countdowns -->
+          <div class="count-box">
+            <div class="plate-hdr">
+              <b>期待的日子</b>
+              <span class="en-tag">LOOKING FORWARD</span>
+            </div>
+            <div class="week-strip" id="week-strip"></div>
+            <div class="cd-list" id="cd-list"></div>
+          </div>
+
+          <!-- Right: Daily Naturalist Curiosity Flip-Card -->
+          <div class="curio-box">
+            <div class="plate-hdr">
+              <b>每日博物小好奇</b>
+              <span class="en-tag" id="curio-num">FIELD NOTE</span>
+            </div>
+            <div class="family-note" id="family-note-banner"></div>
+            <div class="curio-body">
+              <div class="curio-q" id="curio-q"></div>
+              <div class="curio-a" id="curio-a"></div>
+            </div>
+            <div class="curio-actions">
+              <span class="curio-tag" id="curio-cat">自然观察 · NATURE</span>
+              <div class="curio-btns">
+                <button type="button" id="btn-flip" class="primary">翻开答案</button>
+                <button type="button" id="btn-next-curio">换一则</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="colophon">
+          <span id="col-left">罗莎的博物手帐 · 武汉实况读取中</span>
+          <span id="col-right" title="点按打开设置与云端同步">本地手帐 · 点此设置</span>
+        </footer>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- E-Ink Anti-Ghosting Flash Layer -->
+<div id="flash-layer"></div>
+
+<!-- Kindle-Safe Full-Document-Flow Settings View -->
+<div id="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h2>
+      <span>罗莎的博物手帐 · 设置</span>
+      <button type="button" id="btn-close-modal">返回手帐 ×</button>
+    </h2>
+
+    <h3>一、云端同步 (board = rosa，与《江汉历书》数据隔离)</h3>
+    <p>如果这台设备已经在《江汉历书》或 <code>/setup</code> 绑定过口令，会自动复用同一口令并把 Rosa 的轻打卡单独存到 <code>board=rosa</code> 通道。</p>
+    <div class="m-row">
+      <div class="m-fld">
+        <label for="in-sync-token">同步口令（明文显示方便核对）</label>
+        <input type="text" id="in-sync-token" placeholder="输入同步口令" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="m-fld">
+        <label for="in-dev-label">这台设备名称</label>
+        <input type="text" id="in-dev-label" placeholder="rosa-kindle" maxlength="20">
+      </div>
+    </div>
+    <div class="m-status" id="sync-status-line">同步状态：检查中…</div>
+    <div class="m-btns">
+      <button type="button" id="btn-force-sync">立即同步云端与天气</button>
+      <button type="button" id="btn-exp-csv">导出 Rosa 记录 CSV</button>
+      <button type="button" id="btn-exp-json">导出 Rosa JSON</button>
+    </div>
+
+    <h3>二、期待日倒数 &amp; 家里小便签</h3>
+    <div class="m-row">
+      <div class="m-fld">
+        <label for="in-ms-title">期待的日子名称</label>
+        <input type="text" id="in-ms-title" placeholder="例如：暑假开始 / 家庭旅行 / 生日" maxlength="20">
+      </div>
+      <div class="m-fld">
+        <label for="in-ms-date">目标日期 (YYYY-MM-DD)</label>
+        <input type="text" id="in-ms-date" placeholder="2027-07-01" maxlength="10">
+      </div>
+    </div>
+    <div class="m-fld" style="margin-bottom:6px">
+      <label for="in-family-note">家里小便签（选填，留空则不显示，适合留一句鼓励或今日提醒）</label>
+      <input type="text" id="in-family-note" placeholder="例如：今天放学一起吃热干面，晚上给橘宝梳毛" maxlength="44">
+    </div>
+
+    <h3>三、自定义三枚小采集卡片名称（留空恢复默认）</h3>
+    <div class="m-row3">
+      <div class="m-fld">
+        <label for="in-lbl-jubao">卡片 2 名称</label>
+        <input type="text" id="in-lbl-jubao" placeholder="陪橘宝" maxlength="8">
+      </div>
+      <div class="m-fld">
+        <label for="in-lbl-ukulele">卡片 3 名称</label>
+        <input type="text" id="in-lbl-ukulele" placeholder="尤克里里" maxlength="8">
+      </div>
+      <div class="m-fld">
+        <label for="in-lbl-read">卡片 4 名称</label>
+        <input type="text" id="in-lbl-read" placeholder="读一页书" maxlength="8">
+      </div>
+    </div>
+
+    <h3>四、画面与墨水屏选项</h3>
+    <p>
+      <label style="cursor:pointer">
+        <input type="checkbox" id="chk-auto-flash" style="vertical-align:middle"> 整点自动执行 260ms 黑白反色清屏（减少 Kindle 残影）
+      </label>
+    </p>
+    <div class="m-btns">
+      <button type="button" id="btn-save-settings" class="primary">保存设置并返回手帐</button>
+    </div>
+
+    <div class="m-links">
+      <a href="/">← 切换到《江汉历书》(/)</a>
+      <a href="/setup">打开独立配置页 (/setup)</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var WUHAN_LAT = 30.5928;
+  var WUHAN_LON = 114.3055;
+  var TZ_OFFSET = 8;
+  var RAD = Math.PI / 180;
+  var DEG = 180 / Math.PI;
+  var WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
+  var WEEKDAYS_SHORT = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+  // Storage keys: reuse token & Wuhan weather cache; isolate Rosa config, device, daily state & outbox
+  var KEY_SHARED_TOKEN = "wuhan_almanac_sync_token_v1";
+  var KEY_SHARED_WX = "wuhan_almanac_wx_v1";
+  var KEY_ROSA_CFG = "rosa_almanac_cfg_v1";
+  var KEY_ROSA_DEV = "rosa_almanac_device_id_v1";
+  var KEY_ROSA_OUTBOX = "rosa_almanac_outbox_v1";
+  var KEY_ROSA_DAY_PREFIX = "rosa_almanac_day_";
+
+  // 36 Curated Naturalist & Curiosity Mini-Riddles for Rosa
+  var CURIOSITIES = [
+    { cat: "猫咪观察 · CATS", q: "为什么橘宝有时候会对着你慢慢眨眼睛，再闭上一会儿？", a: "在猫的世界里，盯着看不眨眼像是在防备；慢慢眨眼睛就像在说「我和你在一起很安心」。你也可以慢慢眨回去！" },
+    { cat: "森林秘密 · TREES", q: "抬头看高大的树冠时，为什么相邻大树的枝叶之间常常留着一条光缝？", a: "这叫「冠羞」（Crown Shyness）：树枝在风里轻轻碰触后，会各自留出一点空隙，让阳光照到林下的小树和苔藓。" },
+    { cat: "音乐角落 · MUSIC", q: "「尤克里里」（Ukulele）在夏威夷语里原本是什么意思？", a: "它的本意是「跳跃的跳蚤」，因为人们看到弹奏者的手指在四根琴弦上飞快地跳来跳去，像小虫子一样轻巧。" },
+    { cat: "月亮笔记 · MOON", q: "为什么我们每天抬头看到的月亮，好像永远都只露着同一张「脸」？", a: "因为月亮自己转一圈的时间，刚好和它绕地球转一圈的时间一样长（约 27.3 天），这叫潮汐锁定。" },
+    { cat: "动物奇闻 · ANIMALS", q: "海獭在水里睡觉的时候，为什么常常会手牵着手？", a: "为了不被海浪冲散！它们有时还会顺手把海带绕在肚子上，当作一张天然的小小安全带。" },
+    { cat: "武汉自然 · WUHAN", q: "冬天吃武汉莲藕排骨汤时，折断藕为什么会拉出长长的银丝？", a: "那些细丝其实是莲藕里像小弹簧一样的螺旋导管，平时负责把水面上荷叶吸进来的空气一路送到水下泥里。" },
+    { cat: "鸟类百科 · BIRDS", q: "为什么猫头鹰在夜里飞过头顶时，几乎听不到一点扑翅膀的声音？", a: "它们前缘羽毛边缘长着像小梳子一样的锯齿，可以把迎面吹来的气流切碎，像装了天然消音器。" },
+    { cat: "昆虫剧场 · INSECTS", q: "夏天萤火虫尾巴一闪一闪发光，为什么不会把自己烫伤？", a: "普通灯泡大半能量变成热量，而萤火虫的「冷光」几乎 95% 以上都直接变成光，一点也不烫手。" },
+    { cat: "猫咪观察 · CATS", q: "为什么猫咪的胡须和它身体最宽的地方差不多一样宽？", a: "胡须是猫咪随身携带的小尺子！钻箱子或钻沙发缝之前，胡须先量一量能不能过得去。" },
+    { cat: "天空观察 · SKY", q: "明明一朵蓬松的白云里装着几百吨水，为什么它不会「啪」地掉下来？", a: "云里的水珠小到比头发丝还细一百倍，它们分散在空气里，被下方温暖上升的气流轻轻托着。" },
+    { cat: "植物故事 · PLANTS", q: "为什么有些植物（比如含羞草）被手指轻轻一碰就会马上合上叶子？", a: "叶子根部有一个充满水的小枕头，一受惊水就瞬间流走，叶枕变软，叶片便合起来装成干枯的模样躲避虫子。" },
+    { cat: "海洋秘密 · OCEAN", q: "章鱼一共有几颗心脏？它的血是什么颜色的？", a: "章鱼有 3 颗心脏（两颗给鳃供血、一颗给全身），而且因为用铜而不是铁来运氧气，它的血是淡蓝色的。" },
+    { cat: "声音科学 · SOUND", q: "为什么我们在录音里听自己说话的声音，总觉得和自己平时听到的不一样？", a: "平时你听到自己说话，一部分声音是通过头骨直接震动传进耳朵的，显得更低沉；录音里只有空气传出的声音。" },
+    { cat: "猫咪观察 · CATS", q: "猫咪踩奶的时候为什么一边按压毛毯一边呼噜呼噜？", a: "那是它们还是小奶猫时在妈妈肚皮上喝奶的记忆动作。长大后只会在非常放松、信任的环境里才做这个动作。" },
+    { cat: "动物奇闻 · ANIMALS", q: "长颈鹿的脖子那么长，它的颈椎骨头数量比人类多很多吗？", a: "其实一样多！人类和长颈鹿的脖子里都只有 7 块颈椎骨，只是长颈鹿的每一块都拉长到了二十多厘米。" },
+    { cat: "昆虫剧场 · INSECTS", q: "侦查蜜蜂找到一片好花丛后，回到蜂巢是怎么给同伴指路的？", a: "它们会在蜂脾上跳「8 字摇摆舞」：身体摆动的方向代表花丛与太阳的角度，摇得越久说明飞得越远。" },
+    { cat: "天空观察 · SKY", q: "为什么傍晚夕阳快落山时，天空常常会变成橘红色和琥珀色？", a: "斜射的阳光要穿过更厚的大气层，蓝紫光在半路就被散射掉了，只剩波长较长的红橙光一路跑到我们眼里。" },
+    { cat: "武汉自然 · WUHAN", q: "秋天武汉路边的法国梧桐掉完叶子后，为什么树干上会出现一块块迷彩花纹？", a: "梧桐树长大时老树皮撑不开，会一片片自然脱落，露出下面新长出的淡黄和浅绿树皮，像穿了迷彩外套。" },
+    { cat: "海洋秘密 · OCEAN", q: "海豚和鲸鱼在海里睡觉的时候，怎么保证自己不会沉下去呛水？", a: "它们会「半脑睡眠」：左半边大脑休息时，右半边还醒着负责浮上水面换气和看路，过一会儿再换班。" },
+    { cat: "食物科学 · KITCHEN", q: "为什么一粒硬邦邦的玉米粒，加热后能「砰」一声炸成一朵白胖的爆米花？", a: "玉米粒里藏着一丁点水分，加热变成水蒸气后越憋越胀，外壳撑破的一瞬间，里面的淀粉就蓬松地翻了出来。" },
+    { cat: "植物故事 · PLANTS", q: "松果在下雨前和晴天里，鳞片长得竟然不一样？", a: "潮湿时松果鳞片会紧紧合拢，保护里面的种子；等天晴风干时才张开鳞片，让轻巧的种子乘风去远方。" },
+    { cat: "鸟类百科 · BIRDS", q: "为什么大雁长途迁徙时，总喜欢排成「人」字或「V」字形飞？", a: "前面大雁挥翅膀会在翼尖后方卷起一股向上的气流，后面的大雁借着这股托力飞，可以省下好多力气。" },
+    { cat: "地球探索 · EARTH", q: "为什么在高山顶上烧开水，水不到 100 度就已经咕嘟咕嘟冒泡了？", a: "山顶空气稀薄、气压低，压在水面上的力气小了，水分子更容易变成水蒸气跑出来，所以沸点会变低。" },
+    { cat: "动物奇闻 · ANIMALS", q: "小企鹅在南极光着脚丫踩在零下几十度的冰面上，为什么脚不会冻僵？", a: "企鹅腿里的暖动脉和冷静脉紧紧贴在一起交换热量，让脚掌刚好维持在冰点以上一点点，既省热量又不冻伤。" },
+    { cat: "音乐角落 · MUSIC", q: "为什么把贝壳贴在耳朵边，听起来好像里面藏着大海的浪声？", a: "那其实不是海声，而是周围空气的微弱环境音在贝壳弯弯曲曲的空腔里来回反射共振，听起来就像海浪。" },
+    { cat: "星空笔记 · STARS", q: "夜空里的星星为什么一闪一闪眨眼睛，而行星（比如金星、木星）通常更稳？", a: "恒星远得像一个极小的光点，光线穿过晃动的地球大气层容易偏折；行星离得近，光面稍宽，就不太会眨眼。" },
+    { cat: "昆虫剧场 · INSECTS", q: "蝴蝶的翅膀其实不是涂了颜料，那五颜六色的花纹是从哪儿来的？", a: "许多蝴蝶翅膀上排满极微小的鳞片，像细密的小屋瓦，阳光照上去发生干涉和折射，就变出闪亮的蓝色或金色。" },
+    { cat: "猫咪观察 · CATS", q: "为什么猫咪从沙发上跳下来时，落地总是安安静静、几乎没声音？", a: "它们脚底有厚实弹性的肉垫减震，而且走路时只用脚趾尖着地，像穿着一双天生静音的小软底鞋。" },
+    { cat: "地球探索 · EARTH", q: "为什么刚下完一阵夏雨后，泥土和石头会散发出一种很好闻的清新气味？", a: "这种味道叫「潮土油」（Petrichor）：干燥时植物和土壤里的微生物留下微小的芳香物质，雨滴一砸就被空气弹起来。" },
+    { cat: "植物故事 · PLANTS", q: "向日葵真的是一辈子每天都跟着太阳转圈吗？", a: "只有还是花苞的「年轻向日葵」才会白天追着太阳走；等它完全开花成熟后，就会稳稳停在朝东的方向迎接晨光。" },
+    { cat: "动物奇闻 · ANIMALS", q: "为什么变色龙会变颜色？只是为了躲起来不被发现吗？", a: "躲藏只是其中之一！它们更常靠变色来「说话」——表达开心、生气、害羞，或者在冷的时候变深色多晒点太阳。" },
+    { cat: "月亮笔记 · MOON", q: "如果你在月球上轻轻往上一跳，会比在地球上跳得高多少？", a: "月球的引力大约只有地球的六分之一，所以同样使劲一跳，你可以轻轻松松跳出地球上将近 6 倍的高度！" },
+    { cat: "鸟类百科 · BIRDS", q: "啄木鸟每天对着硬树干笃笃笃敲几千下，为什么不会把自己敲晕？", a: "它的舌头长到能绕着头骨转一圈，像一条软软的安全气囊把大脑包在里面，稳稳缓冲掉每一次震动。" },
+    { cat: "海洋秘密 · OCEAN", q: "为什么有的鱼在黑漆漆的深海里，身上会自己长出像小灯笼一样的光？", a: "深海几乎照不到阳光，灯笼鱼和许多深海生物会和发光细菌合作，用蓝绿色微光吸引食物，或者和同伴打招呼。" },
+    { cat: "猫咪观察 · CATS", q: "为什么橘猫里大多数都是「橘色小男孩」，而三花猫几乎都是小女孩？", a: "决定橘色和黑色的毛色基因都藏在 X 染色体上。橘宝作为三花或橘色小姑娘，花色基因组合本来就特别有意思。" },
+    { cat: "森林秘密 · TREES", q: "一棵树砍开截面能看到一圈圈年轮，为什么有的年轮宽、有的年轮窄？", a: "雨水充足、阳光舒服的年份，树长得快，年轮就宽；干旱或偏冷的年份长得慢，年轮就窄——那是树写下的天气日记。" }
+  ];
+
+  // Upcoming Chinese / Kid-friendly Holidays (2027-2028)
+  var HOLIDAYS = [
+    { name: "春节 · 过年", date: "2027-02-06" },
+    { name: "清明假期", date: "2027-04-05" },
+    { name: "五一假期", date: "2027-05-01" },
+    { name: "六一儿童节", date: "2027-06-01" },
+    { name: "端午节", date: "2027-06-09" },
+    { name: "中秋节", date: "2027-09-15" },
+    { name: "国庆长假", date: "2027-10-01" },
+    { name: "元旦新年", date: "2028-01-01" },
+    { name: "春节 · 过年", date: "2028-01-26" }
+  ];
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function getWuhanNow() {
+    var d = new Date();
+    var u = new Date(d.getTime() + TZ_OFFSET * 3600000);
+    return {
+      raw: d,
+      y: u.getUTCFullYear(),
+      m: u.getUTCMonth() + 1,
+      d: u.getUTCDate(),
+      h: u.getUTCHours(),
+      min: u.getUTCMinutes(),
+      sec: u.getUTCSeconds(),
+      dow: u.getUTCDay()
+    };
+  }
+
+  function formatDayStr(y, m, d) {
+    return y + "-" + pad2(m) + "-" + pad2(d);
+  }
+
+  function dayOfYear(y, m, d) {
+    var start = Date.UTC(y, 0, 0);
+    var cur = Date.UTC(y, m - 1, d);
+    return Math.floor((cur - start) / 86400000);
+  }
+
+  function daysBetween(fromStr, toStr) {
+    var a = fromStr.split("-");
+    var b = toStr.split("-");
+    if (a.length !== 3 || b.length !== 3) return null;
+    var t1 = Date.UTC(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+    var t2 = Date.UTC(Number(b[0]), Number(b[1]) - 1, Number(b[2]));
+    if (!isFinite(t1) || !isFinite(t2)) return null;
+    return Math.round((t2 - t1) / 86400000);
+  }
+
+  function getSeasonInfo(m) {
+    if (m >= 3 && m <= 5) return { zh: "春日", en: "SPRING" };
+    if (m >= 6 && m <= 8) return { zh: "夏日", en: "SUMMER" };
+    if (m >= 9 && m <= 11) return { zh: "秋日", en: "AUTUMN" };
+    return { zh: "冬日", en: "WINTER" };
+  }
+
+  // Astronomical Moon Phase (Synodic Month 29.53058867d)
+  function getMoonPhase(dateObj) {
+    var knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+    var synodic = 29.53058867;
+    var days = (dateObj.getTime() - knownNewMoon) / 86400000;
+    var age = ((days % synodic) + synodic) % synodic;
+    var phase = age / synodic; // 0=new, 0.5=full
+    var illum = Math.round((1 - Math.cos(phase * 2 * Math.PI)) * 50);
+    var name = "新月";
+    if (age < 1.8) name = "新月";
+    else if (age < 6.4) name = "蛾眉月";
+    else if (age < 8.4) name = "上弦月";
+    else if (age < 13.8) name = "盈凸月";
+    else if (age < 16.0) name = "满月";
+    else if (age < 21.2) name = "亏凸月";
+    else if (age < 23.2) name = "下弦月";
+    else if (age < 27.8) name = "残月";
+    return { age: age, phase: phase, illum: illum, name: name };
+  }
+
+  // Approximate Wuhan Sunrise / Sunset (fallback when offline)
+  function getWuhanSunTimes(y, m, d) {
+    var doy = dayOfYear(y, m, d);
+    var gamma = (2 * Math.PI / 365) * (doy - 1);
+    var eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+      - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+    var decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+      - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma);
+    var latR = WUHAN_LAT * RAD;
+    var cosH = (Math.cos(90.833 * RAD) / (Math.cos(latR) * Math.cos(decl))) - Math.tan(latR) * Math.tan(decl);
+    if (cosH > 1) cosH = 1;
+    if (cosH < -1) cosH = -1;
+    var ha = Math.acos(cosH) * DEG;
+    var noon = 720 - 4 * WUHAN_LON - eqtime + TZ_OFFSET * 60;
+    var sr = Math.round(noon - ha * 4);
+    var ss = Math.round(noon + ha * 4);
+    function fmtMin(mins) {
+      var mm = ((mins % 1440) + 1440) % 1440;
+      return pad2(Math.floor(mm / 60)) + ":" + pad2(mm % 60);
+    }
+    return { sunrise: fmtMin(sr), sunset: fmtMin(ss), srMin: sr, ssMin: ss };
+  }
+
+  /* ==================== STORAGE & CONFIG ==================== */
+  function detectDefaultLabel() {
+    var ua = (navigator.userAgent || "").toLowerCase();
+    if (ua.indexOf("kindle") !== -1 || ua.indexOf("silk") !== -1) return "rosa-kindle";
+    if (ua.indexOf("ipad") !== -1) return "rosa-ipad";
+    if (ua.indexOf("iphone") !== -1) return "rosa-iphone";
+    if (ua.indexOf("macintosh") !== -1 || ua.indexOf("mac os") !== -1) return "rosa-mac";
+    return "rosa-web";
+  }
+
+  function getDeviceId() {
+    try {
+      var id = localStorage.getItem(KEY_ROSA_DEV);
+      if (id) return id;
+      id = "rdev_" + Math.random().toString(16).slice(2, 10);
+      localStorage.setItem(KEY_ROSA_DEV, id);
+      return id;
+    } catch (e) {
+      return "rdev_local";
+    }
+  }
+
+  function getSyncToken() {
+    try { return (localStorage.getItem(KEY_SHARED_TOKEN) || "").trim(); } catch (e) { return ""; }
+  }
+  function setSyncToken(tok) {
+    try {
+      var clean = String(tok || "").trim();
+      if (clean) localStorage.setItem(KEY_SHARED_TOKEN, clean);
+      else localStorage.removeItem(KEY_SHARED_TOKEN);
+    } catch (e) {}
+  }
+
+  function absorbHashToken() {
+    try {
+      var h = String(location.hash || "");
+      var m = h.match(/[#&]token=([^&]+)/);
+      if (m && m[1]) {
+        var tok = decodeURIComponent(m[1]).trim();
+        if (tok) setSyncToken(tok);
+        if (history && history.replaceState) {
+          history.replaceState(null, "", location.pathname + location.search);
+        } else {
+          location.hash = "";
+        }
+      }
+    } catch (e) {}
+  }
+
+  function loadCfg() {
+    var def = {
+      airy: false,
+      mono: false,
+      night: false,
+      scaleIdx: 1,
+      autoFlash: true,
+      deviceLabel: detectDefaultLabel(),
+      msTitle: "暑假开始",
+      msDate: "2027-07-01",
+      familyNote: "",
+      lblJubao: "陪橘宝",
+      lblUkulele: "尤克里里",
+      lblRead: "读一页书"
+    };
+    try {
+      var raw = localStorage.getItem(KEY_ROSA_CFG);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        for (var k in parsed) {
+          if (parsed.hasOwnProperty(k)) def[k] = parsed[k];
+        }
+      }
+    } catch (e) {}
+    // URL query overrides
+    var q = String(location.search || "");
+    if (q.indexOf("airy=1") !== -1) def.airy = true;
+    if (q.indexOf("mono=1") !== -1) def.mono = true;
+    return def;
+  }
+
+  function saveCfg(c) {
+    try { localStorage.setItem(KEY_ROSA_CFG, JSON.stringify(c)); } catch (e) {}
+  }
+
+  function defaultDayState() {
+    return { mood: "sunny", water: 0, jubao: false, ukulele: false, read: false };
+  }
+
+  function loadDayState(dayStr) {
+    var st = defaultDayState();
+    try {
+      var raw = localStorage.getItem(KEY_ROSA_DAY_PREFIX + dayStr);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p.mood) st.mood = p.mood;
+        if (isFinite(Number(p.water))) st.water = Math.max(0, Math.min(4, Math.round(Number(p.water))));
+        st.jubao = Boolean(p.jubao);
+        st.ukulele = Boolean(p.ukulele);
+        st.read = Boolean(p.read);
+      }
+    } catch (e) {}
+    return st;
+  }
+
+  function saveDayState(dayStr, st) {
+    try { localStorage.setItem(KEY_ROSA_DAY_PREFIX + dayStr, JSON.stringify(st)); } catch (e) {}
+  }
+
+  function loadOutbox() {
+    try {
+      var raw = localStorage.getItem(KEY_ROSA_OUTBOX);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (arr && arr.length) return arr;
+      }
+    } catch (e) {}
+    return [];
+  }
+
+  function saveOutbox(arr) {
+    try {
+      if (arr.length > 2000) arr = arr.slice(arr.length - 2000);
+      localStorage.setItem(KEY_ROSA_OUTBOX, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function loadCachedWx() {
+    try {
+      var raw = localStorage.getItem(KEY_SHARED_WX);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveCachedWx(wx) {
+    try { localStorage.setItem(KEY_SHARED_WX, JSON.stringify(wx)); } catch (e) {}
+  }
+
+  /* ==================== APP STATE ==================== */
+  absorbHashToken();
+  var state = {
+    cfg: loadCfg(),
+    wx: loadCachedWx(),
+    todayStr: "",
+    day: defaultDayState(),
+    curioIdx: 0,
+    curioOpen: false,
+    evtSeq: 0,
+    syncTimer: null,
+    syncing: false,
+    syncState: "local", // local | syncing | synced | pending | auth_err | offline
+    lastSyncTime: "",
+    lastFlashHour: -1
+  };
+
+  var initNow = getWuhanNow();
+  state.todayStr = formatDayStr(initNow.y, initNow.m, initNow.d);
+  state.day = loadDayState(state.todayStr);
+  state.curioIdx = dayOfYear(initNow.y, initNow.m, initNow.d) % CURIOSITIES.length;
+
+  /* ==================== LAYOUT & MODE APPLICATION ==================== */
+  function syncViewportHeight() {
+    var h = window.innerHeight || document.documentElement.clientHeight || 760;
+    document.documentElement.style.setProperty("--app-h", h + "px");
+  }
+
+  function applyDisplayModes() {
+    var c = state.cfg;
+    document.body.className =
+      (c.airy ? "airy " : "") +
+      (c.mono ? "mono-eink " : "") +
+      (c.night ? "night " : "") +
+      (document.body.className.indexOf("modal-open") !== -1 ? "modal-open" : "");
+    document.documentElement.className =
+      "s-" + (c.scaleIdx % 4) +
+      (document.documentElement.className.indexOf("modal-open") !== -1 ? " modal-open" : "");
+
+    var bAiry = document.getElementById("btn-airy");
+    bAiry.textContent = c.airy ? "全景" : "疏朗";
+    bAiry.className = c.airy ? "active" : "";
+
+    var bMono = document.getElementById("btn-mono");
+    bMono.textContent = c.mono ? "彩绘" : "墨水";
+    bMono.className = c.mono ? "active" : "";
+
+    var bNight = document.getElementById("btn-night");
+    bNight.className = c.night ? "active" : "";
+  }
+
+  function runFlashClean() {
+    var fl = document.getElementById("flash-layer");
+    fl.className = "black";
+    setTimeout(function () {
+      fl.className = "white";
+      setTimeout(function () {
+        fl.className = "";
+      }, 170);
+    }, 260);
+  }
+
+  /* ==================== SVG ILLUSTRATION RENDERERS ==================== */
+
+  function miniWeatherSvg(code) {
+    // 0-1 sun, 2-3 cloud, 45-48 fog, 51-82 rain, 71-77 snow, 95+ thunder
+    var c = Number(code) || 0;
+    if (c <= 1) {
+      return '<svg class="wd-ico" viewBox="0 0 24 20"><circle cx="12" cy="10" r="4.5" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M12,2 V4 M12,16 V18 M4,10 H6 M18,10 H20 M6.4,4.4 L7.8,5.8 M16.2,14.2 L17.6,15.6 M17.6,4.4 L16.2,5.8 M7.8,14.2 L6.4,15.6" stroke="var(--ink)" stroke-width="1.1"/></svg>';
+    }
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) {
+      return '<svg class="wd-ico" viewBox="0 0 24 20"><path d="M6,12 H18 A3.2,3.2 0 0 0 18,5.8 A4.2,4.2 0 0 0 10,4.5 A3.3,3.3 0 0 0 6,12 Z" fill="var(--sky-bg)" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<path d="M8,14 L7,18 M12,14 L11,18 M16,14 L15,18" stroke="var(--sky)" stroke-width="1.3" stroke-linecap="round"/></svg>';
+    }
+    if (c >= 71 && c <= 77) {
+      return '<svg class="wd-ico" viewBox="0 0 24 20"><path d="M6,12 H18 A3.2,3.2 0 0 0 18,5.8 A4.2,4.2 0 0 0 10,4.5 A3.3,3.3 0 0 0 6,12 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<circle cx="9" cy="16" r="1.2" fill="var(--ink)"/><circle cx="13" cy="17" r="1.2" fill="var(--ink)"/><circle cx="16.5" cy="15.5" r="1.2" fill="var(--ink)"/></svg>';
+    }
+    return '<svg class="wd-ico" viewBox="0 0 24 20"><path d="M5,14 H18.5 A3.5,3.5 0 0 0 18.5,7.2 A4.6,4.6 0 0 0 9.6,5.8 A3.6,3.6 0 0 0 5,14 Z" fill="var(--sunk)" stroke="var(--ink)" stroke-width="1.2"/></svg>';
+  }
+
+  function renderSkyWindow(now, wx, moon, sunTimes) {
+    var curMin = now.h * 60 + now.min;
+    var isNight = (curMin < sunTimes.srMin || curMin >= sunTimes.ssMin);
+    var code = wx && wx.current ? Number(wx.current.code) : 2;
+    var isRain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+    var isSnow = (code >= 71 && code <= 77);
+    var isCloudy = code >= 2;
+
+    // Moon SVG geometry inside arch window (cx=76, cy=36, r=14)
+    var p = moon.phase;
+    var rx = Math.abs(Math.cos(p * 2 * Math.PI)) * 14;
+    var waxing = p <= 0.5;
+    var moonDraw = "";
+    if (moon.illum >= 96) {
+      moonDraw = '<circle cx="76" cy="34" r="13" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<circle cx="72" cy="31" r="2.2" fill="none" stroke="var(--rule)" stroke-width="0.8"/>' +
+        '<circle cx="80" cy="37" r="1.7" fill="none" stroke="var(--rule)" stroke-width="0.8"/>';
+    } else if (moon.illum <= 4) {
+      moonDraw = '<circle cx="76" cy="34" r="13" fill="url(#hatch-cross)" stroke="var(--ink)" stroke-width="1.3"/>';
+    } else {
+      var sweepOuter = waxing ? 1 : 0;
+      var sweepInner = (p < 0.25 || (p >= 0.5 && p < 0.75)) ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
+      var litPath = "M 76 21 A 13 13 0 0 " + sweepOuter + " 76 47 A " + rx.toFixed(1) + " 13 0 0 " + sweepInner + " 76 21 Z";
+      moonDraw = '<circle cx="76" cy="34" r="13" fill="url(#hatch-cross)" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<path d="' + litPath + '" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.2"/>';
+    }
+
+    var skyBg = isNight ? "url(#dots-ink)" : "var(--sky-bg)";
+    var celestial = "";
+    if (isNight) {
+      celestial =
+        '<circle cx="28" cy="30" r="1.3" fill="var(--ink)"/>' +
+        '<circle cx="44" cy="22" r="1.1" fill="var(--ink)"/>' +
+        '<path d="M35,44 L36.2,47 L39.2,48.2 L36.2,49.4 L35,52.4 L33.8,49.4 L30.8,48.2 L33.8,47 Z" fill="var(--amber)" stroke="var(--ink)" stroke-width="0.6"/>' +
+        moonDraw;
+    } else {
+      // Daytime sun + smaller side moon badge
+      celestial =
+        '<circle cx="38" cy="36" r="12" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.4"/>' +
+        '<path d="M38,18 V21 M38,51 V54 M20,36 H23 M53,36 H56 M25,23 L27.5,25.5 M48.5,46.5 L51,49 M51,23 L48.5,25.5 M27.5,46.5 L25,49" stroke="var(--amber)" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<g transform="translate(18,0) scale(0.75)">' + moonDraw + '</g>';
+    }
+
+    var weatherOverlay = "";
+    if (isCloudy) {
+      weatherOverlay += '<path d="M22,70 H78 A9,9 0 0 0 78,53 A13,13 0 0 0 53,48 A10,10 0 0 0 36,54 A8,8 0 0 0 22,70 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/>';
+    }
+    if (isRain) {
+      weatherOverlay += '<path d="M32,75 L28,85 M44,75 L40,86 M56,75 L52,85 M68,75 L64,86" stroke="var(--sky)" stroke-width="1.5" stroke-linecap="round"/>';
+    } else if (isSnow) {
+      weatherOverlay += '<circle cx="34" cy="79" r="2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
+        '<circle cx="50" cy="83" r="2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
+        '<circle cx="65" cy="78" r="2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>';
+    }
+
+    // Naturalist arched window + Wuhan trees silhouette
+    var svg =
+      '<svg viewBox="0 0 112 116" aria-label="今日天空画窗">' +
+      '<defs><clipPath id="arch-clip"><path d="M8,108 V50 A48,44 0 0 1 104,50 V108 Z"/></clipPath></defs>' +
+      '<path d="M8,108 V50 A48,44 0 0 1 104,50 V108 Z" fill="' + skyBg + '" stroke="var(--ink)" stroke-width="1.8"/>' +
+      '<g clip-path="url(#arch-clip)">' +
+        celestial +
+        weatherOverlay +
+        // Rolling riverbank & ginkgo/sycamore silhouettes at window bottom
+        '<path d="M6,96 Q32,88 56,94 T106,92 V110 H6 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<path d="M22,95 V85 M17,87 Q22,78 27,87 Z M86,94 V83 M80,86 Q86,75 92,86 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.1"/>' +
+      '</g>' +
+      '<path d="M8,108 V50 A48,44 0 0 1 104,50 V108 Z" fill="none" stroke="var(--ink)" stroke-width="1.8"/>' +
+      '<line x1="4" y1="108" x2="108" y2="108" stroke="var(--ink)" stroke-width="2.2"/>' +
+      '</svg>';
+
+    document.getElementById("sky-window").innerHTML = svg;
+    document.getElementById("moon-tag").textContent = moon.name + " " + moon.illum + "%";
+  }
+
+  function renderJubaoScene(now, wx, jubaoChecked) {
+    var code = wx && wx.current ? Number(wx.current.code) : 2;
+    var isRain = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95;
+    var isNight = (now.h >= 20 || now.h < 6);
+    var isMorning = (now.h >= 6 && now.h < 12);
+
+    var poseLabel = "午后晒暖 · LOAFING";
+    var catArt = "";
+    var extraArt = "";
+
+    if (isNight) {
+      poseLabel = "夜晚卷成小毛团 · SLEEPING";
+      // Curled ginger croissant cat
+      catArt =
+        '<ellipse cx="122" cy="74" rx="34" ry="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<path d="M98,64 Q108,58 118,64 M110,60 Q122,55 132,62 M126,64 Q138,60 146,68" fill="none" stroke="var(--ginger)" stroke-width="1.6"/>' +
+        // Curled head + tucked paws + tail
+        '<circle cx="101" cy="71" r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.7"/>' +
+        '<path d="M91,62 L89,52 L98,58 M104,58 L112,51 L113,61" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5"/>' +
+        '<path d="M95,71 Q98,74 101,71 M104,71 Q107,74 110,71" fill="none" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M148,78 Q162,76 160,66 Q158,58 148,62" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>';
+      extraArt = '<text x="148" y="42" font-family="var(--mono)" font-size="11" font-weight="900" fill="var(--ink)">zZz</text>';
+    } else if (isRain) {
+      poseLabel = "窗边听雨 · RAIN WATCH";
+      // Sitting cat facing window watching rain streaks
+      catArt =
+        '<ellipse cx="118" cy="73" rx="22" ry="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<circle cx="114" cy="48" r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<path d="M103,40 L100,28 L110,35 M118,35 L127,28 L126,40" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5"/>' +
+        '<circle cx="109" cy="47" r="1.8" fill="var(--ink)"/><circle cx="119" cy="47" r="1.8" fill="var(--ink)"/>' +
+        '<path d="M112,52 L114,54 L116,52" fill="none" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M100,50 L90,48 M100,53 L90,54 M128,50 L138,48 M128,53 L138,54" stroke="var(--ink)" stroke-width="1"/>' +
+        '<path d="M138,84 Q156,82 158,68" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>';
+      extraArt = '<path d="M22,20 L16,36 M36,16 L30,32 M50,22 L44,38" stroke="var(--sky)" stroke-width="1.3" stroke-linecap="round"/>';
+    } else if (isMorning) {
+      poseLabel = "早起看小鸟 · BIRD WATCH";
+      // Alert sitting cat + tiny bird perched on windowsill
+      catArt =
+        '<ellipse cx="122" cy="73" rx="21" ry="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<path d="M112,68 Q122,64 132,68 M112,75 Q122,72 132,75" fill="none" stroke="var(--ginger)" stroke-width="1.5"/>' +
+        '<circle cx="118" cy="48" r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<path d="M107,39 L105,27 L115,35 M122,35 L131,27 L129,40" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5"/>' +
+        '<circle cx="113" cy="47" r="2" fill="var(--ink)"/><circle cx="123" cy="47" r="2" fill="var(--ink)"/>' +
+        '<path d="M116,52 L118,54 L120,52" fill="none" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M104,50 L94,49 M104,53 L94,55 M132,50 L142,49 M132,53 L142,55" stroke="var(--ink)" stroke-width="1"/>' +
+        '<path d="M142,84 Q162,80 162,64" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>';
+      extraArt =
+        '<ellipse cx="48" cy="76" rx="10" ry="7" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<circle cx="56" cy="71" r="4.5" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M60,71 L65,72 L60,74 Z" fill="var(--ink)"/><path d="M38,77 L30,73 L33,80 Z" fill="var(--ink)"/>' +
+        '<path d="M46,83 V91 M51,83 V91" stroke="var(--ink)" stroke-width="1.2"/>';
+    } else {
+      poseLabel = "午后晒太阳 · SUNBEAM LOAF";
+      // Cozy cat loaf with happy closed eyes + warm sunbeam rays
+      catArt =
+        '<path d="M84,91 Q84,56 122,56 Q156,56 158,91 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<path d="M104,64 Q120,59 136,64 M102,73 Q120,68 140,73" fill="none" stroke="var(--ginger)" stroke-width="1.6"/>' +
+        '<circle cx="102" cy="57" r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
+        '<path d="M91,48 L89,37 L98,44 M106,44 L115,37 L113,49" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5"/>' +
+        '<path d="M95,57 Q98,54 101,57 M104,57 Q107,54 110,57" fill="none" stroke="var(--ink)" stroke-width="1.4"/>' +
+        '<path d="M100,61 L102,63 L104,61" fill="none" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<path d="M88,59 L78,57 M88,62 L78,63 M116,59 L126,57 M116,62 L126,63" stroke="var(--ink)" stroke-width="1"/>' +
+        '<path d="M156,88 Q170,84 168,72" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>';
+      extraArt = '<path d="M16,12 L68,91 M36,12 L84,91" stroke="var(--amber)" stroke-width="1" stroke-dasharray="3 3"/>';
+    }
+
+    var purrBadge = jubaoChecked
+      ? '<rect x="166" y="14" width="66" height="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/>' +
+        '<text x="199" y="28" text-anchor="middle" font-size="10.5" font-weight="900" fill="var(--ink)">♪ 呼噜呼噜</text>'
+      : '';
+
+    // Potted botanical plant on the right + windowsill frame
+    var svg =
+      '<svg viewBox="0 0 244 104" aria-label="橘宝观察角">' +
+      '<rect x="6" y="8" width="232" height="84" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 2"/>' +
+      extraArt +
+      catArt +
+      // Little potted plant on right side of sill
+      '<path d="M196,91 L200,72 H220 L224,91 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.4"/>' +
+      '<path d="M210,72 V54 M210,64 C200,60 200,52 208,55 M210,60 C220,56 220,48 212,52" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.3"/>' +
+      purrBadge +
+      '<line x1="4" y1="92" x2="240" y2="92" stroke="var(--ink)" stroke-width="2.2"/>' +
+      '</svg>';
+
+    document.getElementById("jubao-scene").innerHTML = svg;
+    document.getElementById("jubao-tag").textContent = poseLabel;
+  }
+
+  function renderSpecimens() {
+    var d = state.day;
+    var c = state.cfg;
+
+    // Update Mood Buttons
+    var mBtns = document.querySelectorAll("#mood-bar .mood-btn");
+    for (var i = 0; i < mBtns.length; i++) {
+      var mVal = mBtns[i].getAttribute("data-mood");
+      mBtns[i].className = "mood-btn" + (d.mood === mVal ? " on" : "");
+    }
+
+    // 1. Water jar SVG with 0..4 leaves growing along stem
+    var w = d.water;
+    var leavesSvg = "";
+    if (w >= 1) leavesSvg += '<path d="M34,36 C25,35 23,28 31,29 C33,30 34,33 34,36 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.3"/>';
+    if (w >= 2) leavesSvg += '<path d="M34,30 C43,29 45,22 37,23 C35,24 34,27 34,30 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.3"/>';
+    if (w >= 3) leavesSvg += '<path d="M34,23 C25,21 24,14 31,16 C33,17 34,20 34,23 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.3"/>';
+    if (w >= 4) leavesSvg += '<path d="M34,15 C30,8 38,8 34,15 Z M34,15 C42,12 43,19 36,18 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.3"/>';
+    var waterLevelY = 50 - w * 4;
+    var waterSvg =
+      '<svg viewBox="0 0 68 58">' +
+      '<rect x="22" y="34" width="24" height="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/>' +
+      (w > 0 ? '<rect x="23" y="' + waterLevelY + '" width="22" height="' + (53 - waterLevelY) + '" fill="var(--sky-bg)" stroke="none"/>' : '') +
+      '<line x1="20" y1="34" x2="48" y2="34" stroke="var(--ink)" stroke-width="1.8"/>' +
+      '<path d="M34,50 V16" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>' +
+      leavesSvg +
+      '</svg>';
+
+    var dotsHtml = '<div class="water-dots">';
+    for (var k = 1; k <= 4; k++) {
+      dotsHtml += '<span class="w-dot' + (k <= w ? ' on' : '') + '"></span>';
+    }
+    dotsHtml += '</div>';
+
+    // 2. Jubao card SVG (cat paw + feather wand)
+    var jubaoSvg =
+      '<svg viewBox="0 0 68 58">' +
+      '<ellipse cx="34" cy="39" rx="13" ry="10" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.6"/>' +
+      '<circle cx="21" cy="25" r="4.5" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.4"/>' +
+      '<circle cx="30" cy="19" r="4.5" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.4"/>' +
+      '<circle cx="40" cy="19" r="4.5" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.4"/>' +
+      '<circle cx="48" cy="26" r="4.5" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.4"/>' +
+      (d.jubao ? '<path d="M51,10 L54,15 L59,13 L55,18 L57,23 L52,20 L48,23 L49,17 L45,14 L50,14 Z" fill="var(--amber)" stroke="var(--ink)" stroke-width="0.9"/>' : '') +
+      '</svg>';
+
+    // 3. Ukulele card SVG (4-string soundhole + notes)
+    var ukuSvg =
+      '<svg viewBox="0 0 68 58">' +
+      '<path d="M22,42 C16,42 16,31 23,31 C20,24 28,21 32,26 L49,11 L53,15 L36,30 C41,35 37,46 28,45 C25,45 23,44 22,42 Z" fill="' + (d.ukulele ? 'var(--amber-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.6"/>' +
+      '<circle cx="29" cy="35" r="3.6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/>' +
+      '<line x1="25" y1="39" x2="50" y2="14" stroke="var(--ink)" stroke-width="1"/>' +
+      (d.ukulele ? '<text x="10" y="20" font-size="13" font-weight="900" fill="var(--ink)">♪</text><text x="48" y="46" font-size="13" font-weight="900" fill="var(--ink)">♫</text>' : '') +
+      '</svg>';
+
+    // 4. Reading / Sketchbook card SVG (open book + pressed flower)
+    var readSvg =
+      '<svg viewBox="0 0 68 58">' +
+      '<path d="M10,44 Q22,38 34,44 V18 Q22,12 10,18 Z" fill="' + (d.read ? 'var(--sage-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.6"/>' +
+      '<path d="M58,44 Q46,38 34,44 V18 Q46,12 58,18 Z" fill="' + (d.read ? 'var(--sage-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.6"/>' +
+      '<line x1="15" y1="24" x2="29" y2="24" stroke="var(--ink)" stroke-width="1.1"/>' +
+      '<line x1="15" y1="30" x2="28" y2="30" stroke="var(--ink)" stroke-width="1.1"/>' +
+      '<circle cx="46" cy="27" r="2.2" fill="var(--amber)" stroke="var(--ink)" stroke-width="1"/>' +
+      '<circle cx="46" cy="22" r="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
+      '<circle cx="46" cy="32" r="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
+      '<circle cx="41" cy="27" r="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
+      '<circle cx="51" cy="27" r="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
+      '</svg>';
+
+    var lblJ = c.lblJubao || "陪橘宝";
+    var lblU = c.lblUkulele || "尤克里里";
+    var lblR = c.lblRead || "读一页书";
+
+    var html =
+      '<button type="button" class="spec-card c-water' + (w >= 4 ? ' done' : '') + '" data-act="water">' +
+        '<span class="spec-seal">' + (w >= 4 ? '✓ 满杯' : w + '/4') + '</span>' +
+        '<div class="spec-svg">' + waterSvg + '</div>' +
+        '<div><div class="spec-name">小水壶</div><div class="spec-en">WATER</div>' + dotsHtml + '</div>' +
+      '</button>' +
+      '<button type="button" class="spec-card c-jubao' + (d.jubao ? ' done' : '') + '" data-act="jubao">' +
+        '<span class="spec-seal">' + (d.jubao ? '✓ 已记' : '○') + '</span>' +
+        '<div class="spec-svg">' + jubaoSvg + '</div>' +
+        '<div><div class="spec-name">' + escHtml(lblJ) + '</div><div class="spec-en">JUBAO</div>' +
+        '<div class="spec-state">' + (d.jubao ? '✓ 已陪橘宝' : '点一下记录') + '</div></div>' +
+      '</button>' +
+      '<button type="button" class="spec-card c-ukulele' + (d.ukulele ? ' done' : '') + '" data-act="ukulele">' +
+        '<span class="spec-seal">' + (d.ukulele ? '✓ 已记' : '○') + '</span>' +
+        '<div class="spec-svg">' + ukuSvg + '</div>' +
+        '<div><div class="spec-name">' + escHtml(lblU) + '</div><div class="spec-en">UKULELE</div>' +
+        '<div class="spec-state">' + (d.ukulele ? '✓ 已弹琴' : '点一下记录') + '</div></div>' +
+      '</button>' +
+      '<button type="button" class="spec-card c-read' + (d.read ? ' done' : '') + '" data-act="read">' +
+        '<span class="spec-seal">' + (d.read ? '✓ 已记' : '○') + '</span>' +
+        '<div class="spec-svg">' + readSvg + '</div>' +
+        '<div><div class="spec-name">' + escHtml(lblR) + '</div><div class="spec-en">READING</div>' +
+        '<div class="spec-state">' + (d.read ? '✓ 已翻书' : '点一下记录') + '</div></div>' +
+      '</button>';
+
+    document.getElementById("spec-grid").innerHTML = html;
+  }
+
+  function escHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  /* ==================== WEATHER & OUTING RENDER ==================== */
+  function buildOutingTip(wx) {
+    if (!wx || !wx.current) return "正在看看今天武汉窗外的风和云，一会儿告诉你穿什么。";
+    var t = Number(wx.current.temp);
+    var hum = Number(wx.current.humidity) || 60;
+    var code = Number(wx.current.code) || 0;
+    var popToday = (wx.daily && wx.daily[0] && wx.daily[0].pop) ? Number(wx.daily[0].pop) : 0;
+    var rainSoon = (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95 || popToday >= 45;
+    var snowSoon = (code >= 71 && code <= 77);
+
+    var parts = [];
+    if (snowSoon) parts.push("今天可能会飘雪，出门戴好手套和围巾！");
+    else if (rainSoon) parts.push("今天有雨，书包里记得带把小伞 ☂。");
+
+    if (t <= 6) parts.push("武汉冬天湿冷，穿厚羽绒服和暖和袜子再出门。");
+    else if (t <= 13) parts.push("外面风凉凉的，套一件暖和外套最舒服。");
+    else if (t <= 22) parts.push("不冷不热刚刚好，穿卫衣或薄外套去外面走走吧。");
+    else if (t <= 28) parts.push("暖洋洋的晴暖天，穿轻便短袖或薄长袖。");
+    else parts.push("今天热乎乎的，穿凉快衣服、出门记得多喝水。");
+
+    if (!rainSoon && !snowSoon && hum >= 78 && t <= 12) {
+      parts.push("空气有点湿润。");
+    }
+    return parts.join(" ");
+  }
+
+  function aqiToFriendly(air) {
+    if (!air || air.aqi === null || air.aqi === undefined) return { text: "空气正常", cls: "pill-badge" };
+    var a = Number(air.aqi);
+    if (a <= 50) return { text: "空气很清新 (" + a + ")", cls: "pill-badge" };
+    if (a <= 100) return { text: "空气不错 (" + a + ")", cls: "pill-badge sky" };
+    if (a <= 150) return { text: "少在户外剧烈跑 (" + a + ")", cls: "pill-badge amber" };
+    return { text: "出门戴好口罩 (" + a + ")", cls: "pill-badge amber" };
+  }
+
+  function renderWeather(now, sunTimes) {
+    var wx = state.wx;
+    var moon = getMoonPhase(now.raw);
+    renderSkyWindow(now, wx, moon, sunTimes);
+    renderJubaoScene(now, wx, state.day.jubao);
+
+    var sr = (wx && wx.daily && wx.daily[0] && wx.daily[0].sunrise) ? wx.daily[0].sunrise : sunTimes.sunrise;
+    var ss = (wx && wx.daily && wx.daily[0] && wx.daily[0].sunset) ? wx.daily[0].sunset : sunTimes.sunset;
+    document.getElementById("w-sun").textContent = "日出 " + sr + " · 日落 " + ss;
+    document.getElementById("outing-tip").textContent = buildOutingTip(wx);
+
+    if (!wx || !wx.current) {
+      document.getElementById("w-temp").textContent = "--°";
+      document.getElementById("w-cond").textContent = "离线中";
+      document.getElementById("w-hl").textContent = "稍后自动刷新武汉实况";
+      return;
+    }
+
+    var c = wx.current;
+    document.getElementById("w-temp").textContent = c.temp + "°";
+    document.getElementById("w-cond").textContent = c.condition || "多云";
+
+    var hi = (wx.daily && wx.daily[0]) ? wx.daily[0].high : c.temp;
+    var lo = (wx.daily && wx.daily[0]) ? wx.daily[0].low : c.temp;
+    document.getElementById("w-hl").textContent = "今日 " + lo + "° ~ " + hi + "° · 体感 " + c.feelsLike + "°";
+
+    var aqiObj = aqiToFriendly(wx.air);
+    var aqiEl = document.getElementById("w-aqi");
+    aqiEl.textContent = aqiObj.text;
+    aqiEl.className = aqiObj.cls;
+
+    document.getElementById("w-wind").textContent = c.windDirText || "微风";
+
+    // 4-Day Mini Forecast (tomorrow + next 3 days)
+    var dHtml = "";
+    var days = wx.daily || [];
+    for (var i = 1; i <= 4 && i < days.length; i++) {
+      var item = days[i];
+      var lbl = "明天";
+      if (i > 1 && item.date) {
+        var ps = item.date.split("-");
+        var dt = new Date(Date.UTC(Number(ps[0]), Number(ps[1]) - 1, Number(ps[2])));
+        lbl = WEEKDAYS_SHORT[dt.getUTCDay()];
+      }
+      var umb = (item.pop && item.pop >= 40) ? " ☂" : "";
+      dHtml +=
+        '<div class="wx-day-chip">' +
+          '<span class="wd-lbl">' + lbl + umb + '</span>' +
+          miniWeatherSvg(item.code) +
+          '<span class="wd-rng">' + item.low + '°/' + item.high + '°</span>' +
+        '</div>';
+    }
+    document.getElementById("wx-4days").innerHTML = dHtml;
+
+    // 3-Slot Day Thermometer (09:00 / 15:00 / 21:00)
+    var hr = wx.hourly || [];
+    var slots = [{ key: "09", name: "早晨" }, { key: "15", name: "下午" }, { key: "21", name: "傍晚" }];
+    var tHtml = "";
+    for (var s = 0; s < slots.length; s++) {
+      var found = null;
+      for (var h = 0; h < hr.length; h++) {
+        if (hr[h].label === slots[s].key) { found = hr[h]; break; }
+      }
+      var popNote = (found && found.pop >= 40) ? " ☂" : "";
+      tHtml += '<div class="trio-chip"><span>' + slots[s].name + popNote + '</span><b>' + (found ? found.temp + '°' : '--°') + '</b></div>';
+    }
+    document.getElementById("day-trio").innerHTML = tHtml;
+  }
+
+  /* ==================== WEEK STRIP, COUNTDOWNS & CURIOSITY ==================== */
+  function renderCountdown(now) {
+    // 7-day Monday..Sunday ribbon
+    var dow = now.dow; // 0=Sun..6=Sat
+    var offsetToMon = (dow === 0) ? -6 : (1 - dow);
+    var baseUtc = Date.UTC(now.y, now.m - 1, now.d);
+    var wkHtml = "";
+    var labels = ["一", "二", "三", "四", "五", "★六", "★日"];
+    for (var i = 0; i < 7; i++) {
+      var t = new Date(baseUtc + (offsetToMon + i) * 86400000);
+      var isToday = (offsetToMon + i === 0);
+      var isWknd = (i >= 5);
+      wkHtml += '<div class="wk-cell' + (isWknd ? ' wknd' : '') + (isToday ? ' today' : '') + '">' +
+        '<span class="wk-d">' + labels[i] + '</span>' +
+        '<span class="wk-n">' + t.getUTCDate() + '</span>' +
+        '</div>';
+    }
+    document.getElementById("week-strip").innerHTML = wkHtml;
+
+    // Countdown 1: Weekend or Next Holiday
+    var cdRows = "";
+    if (dow === 0 || dow === 6) {
+      cdRows += '<div class="cd-row"><span>周末愉快 ★</span><span class="cd-num">就是今天</span></div>';
+    } else {
+      var toSat = 6 - dow;
+      cdRows += '<div class="cd-row"><span>距离周末</span><span class="cd-num">还有 ' + toSat + ' 天</span></div>';
+    }
+
+    // Next upcoming holiday
+    var nextHol = null;
+    for (var j = 0; j < HOLIDAYS.length; j++) {
+      var diffH = daysBetween(state.todayStr, HOLIDAYS[j].date);
+      if (diffH !== null && diffH >= 0) {
+        nextHol = { name: HOLIDAYS[j].name, diff: diffH };
+        break;
+      }
+    }
+
+    // Custom milestone
+    var customDiff = state.cfg.msDate ? daysBetween(state.todayStr, state.cfg.msDate) : null;
+    if (state.cfg.msTitle && customDiff !== null && customDiff >= 0) {
+      cdRows += '<div class="cd-row"><span><b>' + escHtml(state.cfg.msTitle) + '</b></span><span class="cd-num">' +
+        (customDiff === 0 ? '就在今天！' : '还有 ' + customDiff + ' 天') + '</span></div>';
+    } else if (nextHol) {
+      cdRows += '<div class="cd-row"><span><b>' + escHtml(nextHol.name) + '</b></span><span class="cd-num">' +
+        (nextHol.diff === 0 ? '就在今天！' : '还有 ' + nextHol.diff + ' 天') + '</span></div>';
+    }
+    document.getElementById("cd-list").innerHTML = cdRows;
+  }
+
+  function renderCuriosity() {
+    var noteEl = document.getElementById("family-note-banner");
+    if (state.cfg.familyNote) {
+      noteEl.textContent = "📌 家里小便签：" + state.cfg.familyNote;
+      noteEl.className = "family-note show";
+    } else {
+      noteEl.className = "family-note";
+    }
+
+    var item = CURIOSITIES[state.curioIdx % CURIOSITIES.length];
+    document.getElementById("curio-num").textContent = "NO." + pad2((state.curioIdx % CURIOSITIES.length) + 1);
+    document.getElementById("curio-cat").textContent = item.cat;
+    document.getElementById("curio-q").textContent = "Q. " + item.q;
+    var ansEl = document.getElementById("curio-a");
+    ansEl.textContent = "A. " + item.a;
+    ansEl.className = "curio-a" + (state.curioOpen ? " open" : "");
+    document.getElementById("btn-flip").textContent = state.curioOpen ? "收起答案" : "翻开答案";
+  }
+
+  function updateColophon() {
+    var wxTime = "--:--";
+    if (state.wx && state.wx.updatedAt) {
+      var dt = new Date(Date.parse(state.wx.updatedAt) + TZ_OFFSET * 3600000);
+      if (isFinite(dt.getTime())) wxTime = pad2(dt.getUTCHours()) + ":" + pad2(dt.getUTCMinutes());
+    }
+    var now = getWuhanNow();
+    var doy = dayOfYear(now.y, now.m, now.d);
+    document.getElementById("col-left").textContent = "武汉实况 " + wxTime + " · FIELD NOTE #" + doy;
+
+    var tok = getSyncToken();
+    var qLen = loadOutbox().length;
+    var rText = "本地手帐 · 点此设置";
+    if (tok) {
+      if (state.syncState === "auth_err") rText = "口令无效 · 点此设置";
+      else if (state.syncState === "syncing") rText = "云端同步中…";
+      else if (qLen > 0) rText = "待补传 " + qLen + " 条 · rosa";
+      else if (state.syncState === "synced") rText = "D1 已同步 · rosa" + (state.lastSyncTime ? " " + state.lastSyncTime : "");
+      else rText = "云端待连接 · rosa";
+    }
+    document.getElementById("col-right").textContent = rText;
+
+    var sLine = document.getElementById("sync-status-line");
+    if (sLine) {
+      sLine.textContent = "设备 ID：" + getDeviceId() + " · 看板：rosa · 状态：" + rText + "（队列 " + qLen + "）";
+    }
+  }
+
+  function renderAll() {
+    var now = getWuhanNow();
+    var newDayStr = formatDayStr(now.y, now.m, now.d);
+    if (newDayStr !== state.todayStr) {
+      state.todayStr = newDayStr;
+      state.day = loadDayState(newDayStr);
+      state.curioIdx = dayOfYear(now.y, now.m, now.d) % CURIOSITIES.length;
+      state.curioOpen = false;
+      scheduleSync(400);
+    }
+
+    var season = getSeasonInfo(now.m);
+    var doy = dayOfYear(now.y, now.m, now.d);
+    document.getElementById("m-date").textContent = now.m + "月" + now.d + "日 · 星期" + WEEKDAYS_ZH[now.dow];
+    document.getElementById("m-sub-date").textContent = season.zh + " · " + season.en + " · DAY " + doy;
+    document.getElementById("m-clock").textContent = pad2(now.h) + ":" + pad2(now.min);
+
+    var sunTimes = getWuhanSunTimes(now.y, now.m, now.d);
+    renderWeather(now, sunTimes);
+    renderSpecimens();
+    renderCountdown(now);
+    renderCuriosity();
+    updateColophon();
+  }
+
+  /* ==================== WEATHER FETCHING (/api/data + FALLBACK) ==================== */
+  function fetchJsonSimple(url, cb) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", url, true);
+      xhr.timeout = 8000;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try { cb(true, JSON.parse(xhr.responseText)); return; } catch (e) {}
+        }
+        cb(false, null);
+      };
+      xhr.onerror = function () { cb(false, null); };
+      xhr.ontimeout = function () { cb(false, null); };
+      xhr.send();
+    } catch (e) { cb(false, null); }
+  }
+
+  function fetchWeather() {
+    var canApi = (location.protocol === "http:" || location.protocol === "https:");
+    if (canApi) {
+      fetchJsonSimple("/api/data", function (ok, data) {
+        if (ok && data && data.current) {
+          state.wx = data;
+          saveCachedWx(data);
+          renderAll();
+        } else {
+          fetchDirectOpenMeteo();
+        }
+      });
+    } else {
+      fetchDirectOpenMeteo();
+    }
+  }
+
+  function fetchDirectOpenMeteo() {
+    var url = "https://api.open-meteo.com/v1/forecast?latitude=" + WUHAN_LAT + "&longitude=" + WUHAN_LON +
+      "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m" +
+      "&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max" +
+      "&timezone=Asia%2FShanghai&forecast_days=5";
+    fetchJsonSimple(url, function (ok, w) {
+      if (!ok || !w || !w.current) return;
+      var c = w.current;
+      var dy = w.daily || {};
+      var hr = w.hourly || {};
+      var condMap = {
+        0:"晴",1:"晴朗",2:"多云",3:"阴",45:"有雾",48:"冻雾",
+        51:"毛毛雨",53:"细雨",55:"小雨",61:"小雨",63:"中雨",65:"大雨",
+        71:"小雪",73:"中雪",75:"大雪",80:"阵雨",81:"阵雨",82:"大雨",95:"雷阵雨"
+      };
+      var dirs = ["北","东北","东","东南","南","西南","西","西北"];
+      var dName = dirs[Math.floor((((c.wind_direction_10m || 0) % 360) + 360 + 22.5) / 45) % 8];
+      var bds = [1,6,12,20,29,39,50,62];
+      var lvl = 8;
+      for (var i = 0; i < bds.length; i++) { if ((c.wind_speed_10m || 0) < bds[i]) { lvl = i; break; } }
+
+      var todayStr = (dy.time && dy.time[0]) || "";
+      var slots = [[todayStr + "T09:00","09"],[todayStr + "T15:00","15"],[todayStr + "T21:00","21"]];
+      var hourly = [];
+      for (var s = 0; s < slots.length; s++) {
+        var idx = (hr.time || []).indexOf(slots[s][0]);
+        if (idx !== -1) {
+          hourly.push({
+            label: slots[s][1],
+            temp: Math.round(hr.temperature_2m[idx]),
+            pop: Math.round((hr.precipitation_probability && hr.precipitation_probability[idx]) || 0)
+          });
+        }
+      }
+      var daily = [];
+      for (var j = 0; j < Math.min(5, (dy.time || []).length); j++) {
+        daily.push({
+          date: dy.time[j],
+          code: dy.weather_code[j],
+          high: Math.round(dy.temperature_2m_max[j]),
+          low: Math.round(dy.temperature_2m_min[j]),
+          pop: Math.round((dy.precipitation_probability_max && dy.precipitation_probability_max[j]) || 0),
+          sunrise: dy.sunrise && dy.sunrise[j] ? String(dy.sunrise[j]).slice(11, 16) : null,
+          sunset: dy.sunset && dy.sunset[j] ? String(dy.sunset[j]).slice(11, 16) : null
+        });
+      }
+      state.wx = {
+        updatedAt: new Date().toISOString(),
+        current: {
+          temp: Math.round(c.temperature_2m),
+          feelsLike: Math.round(c.apparent_temperature),
+          humidity: Math.round(c.relative_humidity_2m),
+          code: c.weather_code,
+          condition: condMap[c.weather_code] || "多云",
+          windDirText: lvl === 0 ? "微风" : dName + "风 " + lvl + "级"
+        },
+        hourly: hourly,
+        daily: daily,
+        air: state.wx ? state.wx.air : null
+      };
+      saveCachedWx(state.wx);
+      renderAll();
+    });
+  }
+
+  /* ==================== CLOUDFLARE D1 SYNC (BOARD = ROSA) ==================== */
+  function makeEventId(tsMs) {
+    state.evtSeq += 1;
+    var rnd = Math.floor(Math.random() * 65536).toString(16);
+    return "revt_" + tsMs + "_" + getDeviceId() + "_" + state.evtSeq + "_" + rnd;
+  }
+
+  function enqueueRosaEvent(metricKey, op, deltaNum, valueNum, valueText, unit) {
+    var tsMs = Date.now();
+    var outbox = loadOutbox();
+    outbox.push({
+      eventId: makeEventId(tsMs),
+      dayDate: state.todayStr,
+      tsMs: tsMs,
+      deviceId: getDeviceId(),
+      deviceLabel: state.cfg.deviceLabel || detectDefaultLabel(),
+      boardId: "rosa",
+      field: metricKey,
+      metric: metricKey,
+      op: op,
+      deltaInt: Math.round(Number(deltaNum) || 0),
+      deltaNum: Number(deltaNum) || 0,
+      valueInt: valueNum !== null && valueNum !== undefined ? Math.round(Number(valueNum)) : null,
+      valueNum: valueNum !== null && valueNum !== undefined ? Number(valueNum) : null,
+      valueText: valueText !== undefined ? valueText : null,
+      unit: unit || ""
+    });
+    saveOutbox(outbox);
+    updateColophon();
+    scheduleSync(350);
+  }
+
+  function overlayPendingOnToday(baseDay, outbox) {
+    var st = {
+      mood: baseDay.mood,
+      water: baseDay.water,
+      jubao: baseDay.jubao,
+      ukulele: baseDay.ukulele,
+      read: baseDay.read
+    };
+    for (var i = 0; i < outbox.length; i++) {
+      var e = outbox[i];
+      if (e.dayDate !== state.todayStr) continue;
+      if (e.field === "rosa_water") {
+        if (e.op === "reset") st.water = 0;
+        else if (e.op === "delta") st.water = Math.min(4, st.water + (Number(e.deltaNum) || 1));
+      } else if (e.field === "rosa_jubao" && e.op === "set") st.jubao = Boolean(e.valueNum);
+      else if (e.field === "rosa_ukulele" && e.op === "set") st.ukulele = Boolean(e.valueNum);
+      else if (e.field === "rosa_read" && e.op === "set") st.read = Boolean(e.valueNum);
+      else if (e.field === "rosa_mood" && e.valueText) st.mood = e.valueText;
+    }
+    return st;
+  }
+
+  function scheduleSync(delayMs) {
+    if (state.syncTimer) clearTimeout(state.syncTimer);
+    state.syncTimer = setTimeout(function () {
+      state.syncTimer = null;
+      syncWithD1();
+    }, delayMs || 350);
+  }
+
+  function syncWithD1() {
+    var tok = getSyncToken();
+    if (!tok || !(location.protocol === "http:" || location.protocol === "https:")) {
+      state.syncState = "local";
+      updateColophon();
+      return;
+    }
+    if (state.syncing) return;
+    state.syncing = true;
+    state.syncState = "syncing";
+    updateColophon();
+
+    var outbox = loadOutbox();
+    var batch = outbox.slice(0, 120);
+    var payload = {
+      deviceId: getDeviceId(),
+      deviceLabel: state.cfg.deviceLabel || detectDefaultLabel(),
+      board: "rosa",
+      day: state.todayStr,
+      metrics: ["rosa_mood", "rosa_water", "rosa_jubao", "rosa_ukulele", "rosa_read"],
+      events: batch
+    };
+
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/keel", true);
+      xhr.timeout = 10000;
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.setRequestHeader("Authorization", "Bearer " + tok);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        state.syncing = false;
+        if (xhr.status === 401 || xhr.status === 403) {
+          state.syncState = "auth_err";
+          updateColophon();
+          return;
+        }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          var resp = null;
+          try { resp = JSON.parse(xhr.responseText); } catch (e) {}
+          if (resp && resp.ok) {
+            var acc = resp.acceptedIds || [];
+            var accMap = {};
+            for (var i = 0; i < acc.length; i++) accMap[acc[i]] = true;
+            var curOutbox = loadOutbox();
+            var rem = [];
+            for (var j = 0; j < curOutbox.length; j++) {
+              if (!accMap[curOutbox[j].eventId]) rem.push(curOutbox[j]);
+            }
+            saveOutbox(rem);
+
+            // Apply server folded metrics for board=rosa
+            if (resp.metrics) {
+              var m = resp.metrics;
+              var srv = defaultDayState();
+              if (m.rosa_mood && m.rosa_mood.value) srv.mood = String(m.rosa_mood.value);
+              if (m.rosa_water && m.rosa_water.value !== null && m.rosa_water.value !== undefined) {
+                srv.water = Math.max(0, Math.min(4, Math.round(Number(m.rosa_water.value))));
+              }
+              if (m.rosa_jubao) srv.jubao = Boolean(m.rosa_jubao.value);
+              if (m.rosa_ukulele) srv.ukulele = Boolean(m.rosa_ukulele.value);
+              if (m.rosa_read) srv.read = Boolean(m.rosa_read.value);
+
+              state.day = overlayPendingOnToday(srv, rem);
+              saveDayState(state.todayStr, state.day);
+            }
+
+            var n = getWuhanNow();
+            state.lastSyncTime = pad2(n.h) + ":" + pad2(n.min);
+            state.syncState = rem.length > 0 ? "pending" : "synced";
+            renderAll();
+            if (rem.length > 0) scheduleSync(1200);
+            return;
+          }
+        }
+        state.syncState = "offline";
+        updateColophon();
+      };
+      xhr.onerror = function () { state.syncing = false; state.syncState = "offline"; updateColophon(); };
+      xhr.ontimeout = function () { state.syncing = false; state.syncState = "offline"; updateColophon(); };
+      xhr.send(JSON.stringify(payload));
+    } catch (e) {
+      state.syncing = false;
+      state.syncState = "offline";
+      updateColophon();
+    }
+  }
+
+  function exportRosaData(type, format) {
+    var tok = getSyncToken();
+    var sLine = document.getElementById("sync-status-line");
+    if (!tok) {
+      sLine.textContent = "请先填入同步口令并保存，再导出云端记录。";
+      return;
+    }
+    var toStr = state.todayStr;
+    var fromDt = new Date(Date.now() - 30 * 86400000 + TZ_OFFSET * 3600000);
+    var fromStr = formatDayStr(fromDt.getUTCFullYear(), fromDt.getUTCMonth() + 1, fromDt.getUTCDate());
+    var url = "/api/keel?board=rosa&from=" + encodeURIComponent(fromStr) + "&to=" + encodeURIComponent(toStr) +
+      "&type=" + encodeURIComponent(type) + "&format=" + encodeURIComponent(format) + "&download=1";
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.responseType = "blob";
+    xhr.setRequestHeader("Authorization", "Bearer " + tok);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      if (xhr.status === 200 && xhr.response) {
+        try {
+          var bUrl = URL.createObjectURL(xhr.response);
+          var a = document.createElement("a");
+          a.href = bUrl;
+          a.download = "rosa-field-notes-" + fromStr + "_to_" + toStr + "." + format;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(bUrl); }, 2000);
+          sLine.textContent = "✓ 导出完成：" + a.download;
+          return;
+        } catch (e) {
+          location.href = url;
+          return;
+        }
+      }
+      sLine.textContent = "导出失败 (HTTP " + xhr.status + ")";
+    };
+    xhr.send();
+  }
+
+  /* ==================== MODAL OPEN / CLOSE (FULL-FLOW KINDLE SAFE) ==================== */
+  function openSettings() {
+    document.getElementById("in-sync-token").value = getSyncToken();
+    document.getElementById("in-dev-label").value = state.cfg.deviceLabel || detectDefaultLabel();
+    document.getElementById("in-ms-title").value = state.cfg.msTitle || "";
+    document.getElementById("in-ms-date").value = state.cfg.msDate || "";
+    document.getElementById("in-family-note").value = state.cfg.familyNote || "";
+    document.getElementById("in-lbl-jubao").value = state.cfg.lblJubao || "陪橘宝";
+    document.getElementById("in-lbl-ukulele").value = state.cfg.lblUkulele || "尤克里里";
+    document.getElementById("in-lbl-read").value = state.cfg.lblRead || "读一页书";
+    document.getElementById("chk-auto-flash").checked = Boolean(state.cfg.autoFlash);
+    updateColophon();
+
+    if (document.documentElement.className.indexOf("modal-open") === -1) {
+      document.documentElement.className += " modal-open";
+    }
+    if (document.body.className.indexOf("modal-open") === -1) {
+      document.body.className += " modal-open";
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function closeSettings() {
+    document.documentElement.className = document.documentElement.className.replace(/\bmodal-open\b/g, "").trim();
+    document.body.className = document.body.className.replace(/\bmodal-open\b/g, "").trim();
+    syncViewportHeight();
+    applyDisplayModes();
+  }
+
+  /* ==================== USER INTERACTIONS ==================== */
+  document.getElementById("spec-grid").addEventListener("click", function (ev) {
+    var t = ev.target;
+    while (t && t !== this && (!t.getAttribute || !t.getAttribute("data-act"))) {
+      t = t.parentNode;
+    }
+    if (!t || !t.getAttribute) return;
+    var act = t.getAttribute("data-act");
+    if (act === "water") {
+      if (state.day.water >= 4) {
+        state.day.water = 0;
+        saveDayState(state.todayStr, state.day);
+        renderSpecimens();
+        enqueueRosaEvent("rosa_water", "reset", 0, 0, null, "杯");
+      } else {
+        state.day.water += 1;
+        saveDayState(state.todayStr, state.day);
+        renderSpecimens();
+        enqueueRosaEvent("rosa_water", "delta", 1, null, null, "杯");
+      }
+    } else if (act === "jubao") {
+      state.day.jubao = !state.day.jubao;
+      saveDayState(state.todayStr, state.day);
+      renderSpecimens();
+      renderJubaoScene(getWuhanNow(), state.wx, state.day.jubao);
+      enqueueRosaEvent("rosa_jubao", "set", 0, state.day.jubao ? 1 : 0, null, "");
+    } else if (act === "ukulele") {
+      state.day.ukulele = !state.day.ukulele;
+      saveDayState(state.todayStr, state.day);
+      renderSpecimens();
+      enqueueRosaEvent("rosa_ukulele", "set", 0, state.day.ukulele ? 1 : 0, null, "");
+    } else if (act === "read") {
+      state.day.read = !state.day.read;
+      saveDayState(state.todayStr, state.day);
+      renderSpecimens();
+      enqueueRosaEvent("rosa_read", "set", 0, state.day.read ? 1 : 0, null, "");
+    }
+  });
+
+  document.getElementById("mood-bar").addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute || !t.getAttribute("data-mood")) return;
+    var mVal = t.getAttribute("data-mood");
+    state.day.mood = mVal;
+    saveDayState(state.todayStr, state.day);
+    renderSpecimens();
+    enqueueRosaEvent("rosa_mood", "set", 0, null, mVal, "");
+  });
+
+  document.getElementById("btn-flip").addEventListener("click", function () {
+    state.curioOpen = !state.curioOpen;
+    renderCuriosity();
+  });
+  document.getElementById("btn-next-curio").addEventListener("click", function () {
+    state.curioIdx = (state.curioIdx + 1) % CURIOSITIES.length;
+    state.curioOpen = false;
+    renderCuriosity();
+  });
+
+  document.getElementById("btn-airy").addEventListener("click", function () {
+    state.cfg.airy = !state.cfg.airy;
+    saveCfg(state.cfg);
+    applyDisplayModes();
+  });
+  document.getElementById("btn-mono").addEventListener("click", function () {
+    state.cfg.mono = !state.cfg.mono;
+    saveCfg(state.cfg);
+    applyDisplayModes();
+  });
+  document.getElementById("btn-flash").addEventListener("click", runFlashClean);
+  document.getElementById("btn-night").addEventListener("click", function () {
+    state.cfg.night = !state.cfg.night;
+    saveCfg(state.cfg);
+    applyDisplayModes();
+  });
+  document.getElementById("btn-scale").addEventListener("click", function () {
+    state.cfg.scaleIdx = (state.cfg.scaleIdx + 1) % 4;
+    saveCfg(state.cfg);
+    applyDisplayModes();
+  });
+
+  document.getElementById("btn-settings").addEventListener("click", openSettings);
+  document.getElementById("col-right").addEventListener("click", openSettings);
+  document.getElementById("btn-close-modal").addEventListener("click", closeSettings);
+
+  document.getElementById("btn-save-settings").addEventListener("click", function () {
+    setSyncToken(document.getElementById("in-sync-token").value);
+    state.cfg.deviceLabel = document.getElementById("in-dev-label").value.trim() || detectDefaultLabel();
+    state.cfg.msTitle = document.getElementById("in-ms-title").value.trim();
+    state.cfg.msDate = document.getElementById("in-ms-date").value.trim();
+    state.cfg.familyNote = document.getElementById("in-family-note").value.trim();
+    state.cfg.lblJubao = document.getElementById("in-lbl-jubao").value.trim() || "陪橘宝";
+    state.cfg.lblUkulele = document.getElementById("in-lbl-ukulele").value.trim() || "尤克里里";
+    state.cfg.lblRead = document.getElementById("in-lbl-read").value.trim() || "读一页书";
+    state.cfg.autoFlash = document.getElementById("chk-auto-flash").checked;
+    saveCfg(state.cfg);
+    closeSettings();
+    renderAll();
+    syncWithD1();
+  });
+
+  document.getElementById("btn-force-sync").addEventListener("click", function () {
+    setSyncToken(document.getElementById("in-sync-token").value);
+    fetchWeather();
+    syncWithD1();
+  });
+  document.getElementById("btn-exp-csv").addEventListener("click", function () { exportRosaData("wide_daily", "csv"); });
+  document.getElementById("btn-exp-json").addEventListener("click", function () { exportRosaData("both", "json"); });
+
+  /* ==================== TIMERS & LIFECYCLE ==================== */
+  function scheduleMinuteTick() {
+    var now = getWuhanNow();
+    if (state.cfg.autoFlash && now.min === 0 && state.lastFlashHour !== now.h) {
+      state.lastFlashHour = now.h;
+      runFlashClean();
+    }
+    renderAll();
+    var delay = (60 - now.sec) * 1000 + 250;
+    setTimeout(scheduleMinuteTick, delay);
+  }
+
+  // Wake Lock when supported (non-blocking)
+  function requestWakeLock() {
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request("screen").catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  window.addEventListener("resize", syncViewportHeight);
+  window.addEventListener("online", function () { scheduleSync(500); fetchWeather(); });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) {
+      syncViewportHeight();
+      requestWakeLock();
+      scheduleSync(300);
+    }
+  });
+
+  // Boot
+  syncViewportHeight();
+  applyDisplayModes();
+  renderAll();
+  fetchWeather();
+  syncWithD1();
+  requestWakeLock();
+  scheduleMinuteTick();
+  setInterval(fetchWeather, 15 * 60 * 1000);
+  setInterval(syncWithD1, 5 * 60 * 1000);
+})();
+</script>
+</body>
+</html>

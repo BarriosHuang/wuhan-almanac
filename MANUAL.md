@@ -155,11 +155,12 @@ curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
   3. **一次性链接导入**：访问一次 `https://wuhan-almanac.pages.dev/#token=<YOUR_KEEL_AUTH_TOKEN>`，页面自动保存口令并清除地址栏中的 `#token=`。
 - **核心目录清单（`wuhan-almanac`）**：
   - `public/index.html`：主看板单文件前端（根目录同步副本 `江汉历书_WUHAN_ALMANAC_Kindle_Paperwhite.html`）。
+  - `public/rosa.html`：给 Rosa 定制的博物手帐看板（路由 `/rosa`，彩绘/墨水双模式，独立 `board=rosa` 轻打卡同步，根目录同步副本 `罗莎博物手帐_ROSA_FIELD_NOTES_Kindle.html`）。
   - `public/setup.html`：极简独立配置页（路由 `/setup`），支持口令绑定、D1 实时连通测试、显示偏好与 CSV/JSON 导出。
   - `public/_headers`：UTF-8、缓存策略与 `/api/keel` `no-store` 响应头（注：静态 `.html` 依赖 Cloudflare Pages 原生 Pretty URLs，切勿在 `_redirects` 中写 `/setup /setup.html 200`，否则会触发 `308` 自重定向循环）。
   - `functions/api/data.js`：武汉天气、AQI 与汇率三路边缘聚合接口。
   - `functions/api/keel.js`：SHA-256 恒定时间鉴权、v2 通用指标管理、幂等入库、单指标折叠与多格式 CSV/JSON 导出。
-  - `migrations/0001_init.sql`、`migrations/0002_generic_metrics.sql`：D1 核心表与通用多指标/多终端演进建表脚本。
+  - `migrations/0001_init.sql`、`migrations/0002_generic_metrics.sql`、`migrations/0003_rosa_metrics.sql`：D1 核心表、通用多指标/多终端演进建表与 `board=rosa` 指标注册脚本。
   - `wrangler.toml`、`MANUAL.md`：Cloudflare Pages 构建目录（`public`）、D1 绑定配置与随仓操作手册。
 - **日常运维命令**：
   ```bash

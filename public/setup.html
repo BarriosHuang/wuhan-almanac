@@ -124,7 +124,10 @@ button.primary, button.on {
 <div class="page">
   <div class="topbar">
     <h1>江汉历书 · 终端配置</h1>
-    <a class="nav-link" href="/">← 返回《江汉历书》看板</a>
+    <div>
+      <a class="nav-link" href="/" style="margin-right:6px">← 《江汉历书》</a>
+      <a class="nav-link" href="/rosa">《罗莎博物手帐》 →</a>
+    </div>
   </div>
 
   <!-- 1. Cloud Sync -->
@@ -212,6 +215,7 @@ button.primary, button.on {
     <div style="margin-top:10px">
       <button type="button" id="btn-e-daily">每日汇总 CSV</button>
       <button type="button" id="btn-e-wide">通用宽表 CSV</button>
+      <button type="button" id="btn-e-rosa">Rosa 手帐 CSV</button>
       <button type="button" id="btn-e-events">打卡明细 CSV</button>
       <button type="button" id="btn-e-json">完整 JSON</button>
     </div>
@@ -219,7 +223,8 @@ button.primary, button.on {
   </div>
 
   <div style="text-align:center;margin-top:16px">
-    <a class="nav-link" href="/">← 完成配置，返回《江汉历书》</a>
+    <a class="nav-link" href="/" style="margin-right:8px">← 返回《江汉历书》(/)</a>
+    <a class="nav-link" href="/rosa">前往《罗莎博物手帐》(/rosa) →</a>
   </div>
 </div>
 
@@ -462,14 +467,14 @@ button.primary, button.on {
     }));
   }
 
-  function doExport(type, format) {
+  function doExport(type, format, extraQuery) {
     var tok = getToken();
     var msg = document.getElementById("exp-msg");
     if (!tok) { msg.textContent = "请先在第一栏输入口令并点击「保存口令并测试同步」。"; return; }
     var from = document.getElementById("ex-from").value.trim() || shanghaiDay(Date.now() - 29 * 86400000);
     var to = document.getElementById("ex-to").value.trim() || shanghaiDay(Date.now());
     var url = "/api/keel?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to) +
-      "&type=" + encodeURIComponent(type) + "&format=" + encodeURIComponent(format) + "&download=1";
+      "&type=" + encodeURIComponent(type) + "&format=" + encodeURIComponent(format) + "&download=1" + (extraQuery || "");
     var xhr = new XMLHttpRequest();
     xhr.open("GET", url, true);
     xhr.responseType = "blob";
@@ -530,6 +535,7 @@ button.primary, button.on {
 
   document.getElementById("btn-e-daily").addEventListener("click", function () { doExport("daily", "csv"); });
   document.getElementById("btn-e-wide").addEventListener("click", function () { doExport("wide_daily", "csv"); });
+  document.getElementById("btn-e-rosa").addEventListener("click", function () { doExport("wide_daily", "csv", "&board=rosa"); });
   document.getElementById("btn-e-events").addEventListener("click", function () { doExport("events", "csv"); });
   document.getElementById("btn-e-json").addEventListener("click", function () { doExport("both", "json"); });
 
