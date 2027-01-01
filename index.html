@@ -939,11 +939,11 @@ button.active, button:active {
       <span>Kindle Paperwhite 常亮指南与设置</span>
       <button id="btn-close-modal">关闭 ×</button>
     </h2>
-    <h3>一、23 款 Paperwhite 桌面常亮步骤</h3>
+    <h3>一、23 款 Paperwhite 桌面常亮步骤（适配 5.19.x 固件）</h3>
     <ol>
-      <li>在 Kindle 主页顶部搜索框输入 <code>~ds</code> 并按回车，即可关闭自动休眠锁屏（屏幕保持常亮；日后想恢复休眠，长按电源键重启即可）。</li>
-      <li>在体验版浏览器打开本页网址并添加书签，建议将背光调至 4–8 级（室内纸感最舒适）。</li>
-      <li>若页面文字略大或略小，点按右上角 <code>A±</code> 按钮即可在 92% / 100% / 108% / 116% 之间切换并自动记忆。</li>
+      <li><strong>固件 5.18 / 5.19+（含 5.19.2）</strong>：将 Kindle 用数据线连上电脑，在 USB 根目录新建空文件 <code>TESTD_PREVENT_SCREENSAVER</code>（无后缀名），安全弹出后<strong>重启 Kindle</strong> 即可关闭自动锁屏；日后想恢复自动休眠，删除该文件并重启即可。</li>
+      <li><strong>备选 / 较早固件</strong>：较早固件可在主页搜索框输入 <code>~ds</code> 回车关闭休眠；5.19 原生菜单也可在「设置 → 设备选项 → 休眠定时器」中调至最长 1 小时。本页同时已启用浏览器 Screen Wake Lock。</li>
+      <li>在体验版浏览器打开本页网址并收藏书签；若文字略大或略小，点按右上角 <code>A±</code> 按钮即可在 92% / 100% / 108% / 116% 之间切换并自动记忆。</li>
     </ol>
     <h3>二、防残影与数据刷新</h3>
     <p>本页零动画，每 1 分钟静默更新时钟，每 15 分钟从同源 <code>/api/data</code> 拉取武汉气象、AQI 与汇率（断网时保留上次实况，天文日月与农历全程本地离线计算）。</p>
@@ -2312,6 +2312,19 @@ button.active, button:active {
     }, delay);
   }
 
+  /* ==================== WEB SCREEN WAKE LOCK (Chromium 5.16.3+) ==================== */
+  var wakeLockSentinel = null;
+  function requestScreenWakeLock() {
+    try {
+      if (navigator.wakeLock && navigator.wakeLock.request) {
+        navigator.wakeLock.request("screen").then(function (sentinel) {
+          wakeLockSentinel = sentinel;
+          sentinel.addEventListener("release", function () { wakeLockSentinel = null; });
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
   /* ==================== INIT ==================== */
   syncViewportHeight();
   applyVisualSettings();
@@ -2320,6 +2333,13 @@ button.active, button:active {
   fetchLiveData();
   startMinuteTicker();
   setInterval(fetchLiveData, 15 * 60 * 1000);
+  requestScreenWakeLock();
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && !wakeLockSentinel) requestScreenWakeLock();
+  });
+  document.addEventListener("click", function () {
+    if (!wakeLockSentinel) requestScreenWakeLock();
+  }, { passive: true });
 })();
 </script>
 </body>
