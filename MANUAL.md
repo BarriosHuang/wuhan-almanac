@@ -1,7 +1,7 @@
 # 江汉历书 · Ephemeris Wuhanensis — 系统架构、数据流与操作手册 (MANUAL)
 
-> 版本：Rev 1.2 · 2027-01-01 · 武汉（`30.5928°N, 114.3055°E` · `Asia/Shanghai UTC+8`）  
-> 状态：源码、Cloudflare D1 表结构与生产环境（`https://wuhan-almanac.pages.dev`）已双重实测验证  
+> 版本：Rev 1.3 · 2027-01-02 · 武汉（`30.5928°N, 114.3055°E` · `Asia/Shanghai UTC+8`）  
+> 状态：源码、Cloudflare D1 五表结构与生产环境（`/` · `/rosa` · `/setup`）已双重实测验证  
 > 图文交互完整版：[江汉历书_EPHEMERIS_WUHANENSIS_系统架构与操作手册_MANUAL.html](file:///Users/wilson/agy/%E6%B1%9F%E6%B1%89%E5%8E%86%E4%B9%A6_EPHEMERIS_WUHANENSIS_%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C_MANUAL.html)
 
 ---
@@ -100,7 +100,8 @@
 - **`metric_defs`**（指标注册表）：`metric_key (PK)`, `label_zh`, `category`, `data_type (integer|float|boolean|enum|text)`, `unit`, `agg_mode (sum|last|max|min|avg|count)`, `default_json`, `min_num`, `max_num`, `step_num`, `enum_json`, `boards_json`, `sort_order`, `active`, `updated_time_cst`。新增指标无需改表结构，通过 `POST /api/keel`（`action: "upsert_metrics"`）注册即可，也支持未注册合法键名自动推断入表。
 - **`keel_events`**（统一事件明细表）：`event_id (PK)`, `day_date`, `event_ts_ms`, `event_time_cst`, `received_ts_ms`, `device_id`, `device_label`, `board_id`, `field (metric_key)`, `op`, `delta_int`, `delta_num`, `value_int`, `value_num`, `value_text`, `unit`, `note`；建有复合索引 `(day_date, field, event_ts_ms, event_id)`，100 指标下每次打卡只折叠被触发的单个 `(day_date, metric_key)`。
 - **`metric_daily`**（通用窄表每日汇总）：`PRIMARY KEY (day_date, metric_key)`，保存 `value_num`, `value_text`, `unit`, `sample_count`, `event_count`, `min_num`, `max_num`, `sum_num`, `last_num`, `first_event_ts_ms`, `last_event_ts_ms`, `last_device_id`, `updated_time_cst`。
-- **`terminal_devices`**（多终端注册表）：`device_id (PK)`, `device_label`, `board_id`, `subscribed_metrics_json`, `first_seen_cst`, `last_seen_cst`, `last_seen_ts_ms`；不同 Kindle 可通过 `?board=home` / `?board=work` 订阅不同指标组并共享同一 D1 数据库（空拉取心跳每 15 分钟节流一次写盘）。
+- **`terminal_devices`**（多终端注册表）：`device_id (PK)`, `device_label`, `board_id`, `subscribed_metrics_json`, `first_seen_cst`, `last_seen_cst`, `last_seen_ts_ms`；不同 Kindle 可通过 `?board=home`、`/rosa`（`board=rosa`）、`/work`（`board=work`）订阅不同指标组并共享同一 D1 数据库（空拉取心跳每 15 分钟节流一次写盘）。
+- **`board_configs`**（看板云端配置表 · `0004`）：`board_id (PK)`, `config_json`, `updated_ts_ms`, `updated_time_cst`, `updated_device_id`；专门存放跨日持久配置（如 Rosa 的期待日程清单、家里小便签、自定义卡片名，以及后续 `/work` 的多 AI 订阅账期、积分与冷却时间戳），随 `POST /api/keel` 自动在 Mac / 手机 / Kindle 之间同步。
 - **`keel_daily`**（经典 5 项向后兼容汇总表）：当 5 项核心指标（`water, move, craft, sleep, sounding`）更新时自动同步维护，保证旧接口与已有查询 100% 兼容。
 
 ### 合并规则要点
@@ -160,7 +161,7 @@ curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
   - `public/_headers`：UTF-8、缓存策略与 `/api/keel` `no-store` 响应头（注：静态 `.html` 依赖 Cloudflare Pages 原生 Pretty URLs，切勿在 `_redirects` 中写 `/setup /setup.html 200`，否则会触发 `308` 自重定向循环）。
   - `functions/api/data.js`：武汉天气、AQI 与汇率三路边缘聚合接口。
   - `functions/api/keel.js`：SHA-256 恒定时间鉴权、v2 通用指标管理、幂等入库、单指标折叠与多格式 CSV/JSON 导出。
-  - `migrations/0001_init.sql`、`migrations/0002_generic_metrics.sql`、`migrations/0003_rosa_metrics.sql`：D1 核心表、通用多指标/多终端演进建表与 `board=rosa` 指标注册脚本。
+  - `migrations/0001_init.sql`、`migrations/0002_generic_metrics.sql`、`migrations/0003_rosa_metrics.sql`、`migrations/0004_board_configs.sql`：D1 核心表、通用多指标/多终端演进建表、`board=rosa` 指标注册与 `board_configs` 云端配置表脚本。
   - `wrangler.toml`、`MANUAL.md`：Cloudflare Pages 构建目录（`public`）、D1 绑定配置与随仓操作手册。
 - **日常运维命令**：
   ```bash
@@ -173,3 +174,43 @@ curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
   # 全量冷备份 D1 数据库
   npx wrangler d1 export wuhan-almanac-db --remote --output=wuhan-almanac-backup.sql
   ```
+
+---
+
+## 09 · 多终端家族看板与《罗莎的博物手帐》(`/rosa`)
+
+- **上线地址**：`https://wuhan-almanac.pages.dev/rosa`（保留原 `/` 主页不变；可在 `/`「设置」顶部或 `/setup` 一键切换，免敲 Kindle 地址栏）。
+- **视觉与墨水屏适配**：
+  - 博物手帐风（暖棉纸 + 铁胆墨线 + Rosa 琥珀 / 橘宝姜橘 / 苔绿 / 江天青），所有状态均配双线框、排线与 `✓` 印章，支持一键切 **`墨水`**（`?mono=1`）纯黑白模式；
+  - 四个直觉板块（去掉成人抽象概念）：① 今日天空与真实月相拱窗 + 未来 4 日小画片；② 橘宝观察角（早/午/雨/夜四态钢笔淡彩猫）+ 武汉出门穿衣建议 + 早中晚三段气温；③ 今日小采集（心情印章 + 玻璃花器小水壶 `0→4` 逐杯长叶 / 陪橘宝 / 尤克里里 / 读一页书银杏标本）；④ 期待的日子（周末 + 最近两项日程自动倒数与顺延）× 36 则每日自然小好奇翻牌卡 + 家里小便签；
+  - **`疏朗` 模式实机适配**：2×2 卡片切为左图右文横排布局，已在 `618×685` Kindle 实机视口比例下验证零溢出。
+- **免重输口令与数据隔离**：复用同源 `wuhan_almanac_sync_token_v1` 与武汉天气缓存，但 `localStorage`（`rosa_almanac_*`）、设备 ID（`rdev_*`）与 D1 指标（`rosa_mood` / `rosa_water` / `rosa_jubao` / `rosa_ukulele` / `rosa_read`）全部隔离在 `board=rosa` 下。
+- **零代码管理日程与便签**：
+  1. **已上线可用（推荐）**：在 Mac 或手机打开 `/rosa` → 点右上角 `设置` → 在「期待日程清单」按每行 `YYYY-MM-DD 名称`（如 `2027-01-23 寒假开始`，过期自动翻篇）或 `MM-DD 名称`（如 `02-08 Rosa 生日 ★`，每年自动循环）增删，并可填写「家里小便签」；保存后写入 D1 `board_configs`，桌面 Kindle 5 分钟内（或点刷新）自动同步。
+  2. **可选快捷推送**：通过 `POST /api/keel` 提交 `boardConfig`，可接入 iPhone 快捷指令或 Mac 终端 1 秒推便签。
+  3. **可选进阶联动（Phase 4）**：接入 Apple Calendar / Google Calendar 私有只读 `.ics` 订阅，手机日历新增事件自动同步倒计时。
+
+---
+
+## 10 · 后续演进路线图与 `/work` 工作及多 AI 额度看板蓝图
+
+### 一、多平台 AI 额度显示方案（Gemini · GPT · Kimi · Muse/Manus · Grok · Claude）
+- **明确技术边界（拒绝脆弱 Cookie 爬虫）**：
+  - **开发者 API 账户（可自动拉取）**：Kimi Moonshot（`GET /v1/users/me/balance`）、OpenAI Org（`GET /v1/organization/costs`，需 Admin Key）、xAI Team（`GET /v1/billing/teams/{team_id}/billing-info`）均可通过新增的受鉴权边缘接口 `/api/work` + Cloudflare Pages 加密 Secrets 每 30 分钟自动同步余额或本月花费；Gemini API 账单归属 GCP Billing，默认不强接重型 OAuth。
+  - **个人网页会员订阅（无公开 API）**：ChatGPT Plus/Pro、Google AI Pro/Ultra（含 AGY Credits）、Kimi 会员/Kimi Code、SuperGrok、Muse/Manus 积分包均受登录态与反爬机制保护，不在云端硬抓 Cookie。
+- **三层混合驱动架构（复用现有 Cloudflare Pages + D1 `board=work`）**：
+  1. **Layer 1 · 云端 API 自动探针**：`GET /api/work` 定时拉取已配置的 API 余额与月花费；
+  2. **Layer 2 · 规则自推算引擎（零人工维护）**：固定账单日自动回满并滚动周期、60 天续费扣款时间轴（标出「已退订但未到期」沉没期）、滚动窗口（3h/5h）一键「触发冷却」自动倒计时回血；
+  3. **Layer 3 · 3 秒极速同步 + 双针燃尽刻度尺**：对比「本账期已过天数 %」与「剩余积分 %」一眼识别燃尽过快或闲置浪费；支持在网页设置页、Mac 终端快捷命令（如 `aiq muse 1200` / `aiq gpt cool 3h`）或 iOS 快捷指令 0.2 秒写入 D1 `board_configs`，桌面 Kindle 自动刷新。
+
+### 二、`/work` 开工前待拍板 4 项决策
+1. **平台清单与账户形态**：确认 Gemini、GPT、Kimi、Muse（确认是否指 Manus 及是否纳入 Claude）、Grok 中哪些走网页会员、哪些接 API Key 自动拉取。
+2. **网页会员追踪颗粒度**：轻量档（状态/一键冷却/续费日历）还是进阶档（含双针燃尽尺 + Mac `aiq` 命令行小工具）。
+3. **配套工作模块**：除 AI 算力舱外，选定 2～3 个核心模块（跨时区协同航尺、今日三桩要事、深度工作打卡、项目节点倒计时、工作挡位牌）。
+4. **视觉气质**：延续《江汉历书》古典铜版画精密仪器风，还是更硬朗现代的工程师配电盘/工业网格风（同样支持彩绘 + 黑白墨水双模式）。
+
+### 三、分阶段路线图
+- **Phase 1–2（已完成上线）**：`/`《江汉历书》、`/setup` 独立配置页、`/rosa`《罗莎博物手帐》、D1 五表通用事件与配置引擎（`0001`–`0004`）、Kindle 5.19.2 常亮与实机适配。
+- **Phase 3（下一阶段）**：`/work` 工作与多 AI 算力额度看板 + `/api/work` API 余额探针 + Mac `aiq` 命令行工具。
+- **Phase 4**：可选 Apple / Google 日历 `.ics` 只读订阅桥接。
+- **Phase 5**：多台物理 Kindle（黑白 Paperwhite + 彩墨 Colorsoft）分屏常驻与月度/年度数据归档报告。
