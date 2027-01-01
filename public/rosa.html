@@ -288,7 +288,8 @@ body {
 .plate-hdr b {
   font-size: 0.84rem;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 .plate-hdr .en-tag {
   font-family: var(--mono);
@@ -552,11 +553,12 @@ body.mono-eink .outing-tip {
   border: 1.5px dashed var(--rule);
   background: var(--paper);
   color: var(--ink);
-  padding: 6px 6px 5px;
+  padding: 16px 6px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 6px;
   text-align: center;
   cursor: pointer;
   border-radius: 0;
@@ -597,12 +599,14 @@ body.mono-eink .spec-card.done {
 }
 
 .spec-svg {
-  width: 68px;
-  height: 58px;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 152px;
+  min-height: 78px;
+  max-height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 2px;
 }
 .spec-svg svg {
   width: 100%;
@@ -725,6 +729,15 @@ body.mono-eink .wk-cell.wknd {
   border: 1.5px solid var(--ink);
 }
 .wk-cell.today .wk-d { color: var(--paper); }
+body.mono-eink .wk-cell.today {
+  background: #000000;
+  color: #ffffff;
+  border: 1.5px solid #000000;
+  border-style: solid;
+}
+body.mono-eink .wk-cell.today .wk-d {
+  color: #ffffff;
+}
 
 .cd-list {
   display: flex;
@@ -857,8 +870,9 @@ body.airy .spec-grid {
   grid-template-columns: repeat(2, 1fr);
 }
 body.airy .spec-svg {
-  width: 58px;
-  height: 48px;
+  max-width: 140px;
+  min-height: 54px;
+  max-height: 72px;
 }
 body.airy .spec-name { font-size: 1rem; }
 body.airy .curio-q { font-size: 0.96rem; }
@@ -1016,6 +1030,9 @@ body.modal-open #modal-bg {
     <pattern id="hatch-ink" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <line x1="0" y1="0" x2="0" y2="5" stroke="var(--ink)" stroke-width="0.9"/>
     </pattern>
+    <pattern id="hatch-fine" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="4" stroke="var(--ink)" stroke-width="0.55"/>
+    </pattern>
     <pattern id="hatch-cross" width="5" height="5" patternUnits="userSpaceOnUse">
       <path d="M0,0 L5,5 M5,0 L0,5" stroke="var(--ink)" stroke-width="0.7"/>
     </pattern>
@@ -1092,7 +1109,7 @@ body.modal-open #modal-bg {
         <!-- Right Plate: Jubao's Corner & Kid-Friendly Outing Guide -->
         <div class="plate">
           <div class="plate-hdr">
-            <b>橘宝角落与出门贴士</b>
+            <b>橘宝与出门贴士</b>
             <span class="en-tag" id="jubao-tag">JUBAO · OUTING</span>
           </div>
           <div class="jubao-stage" id="jubao-scene"></div>
@@ -1115,9 +1132,9 @@ body.modal-open #modal-bg {
           <div class="mood-bar" id="mood-bar">
             <span class="mood-lbl">今日心情</span>
             <button type="button" class="mood-btn" data-mood="sunny">☀ 晴朗</button>
-            <button type="button" class="mood-btn" data-mood="breezy">🍃 自在</button>
-            <button type="button" class="mood-btn" data-mood="cozy">🐱 窝着</button>
-            <button type="button" class="mood-btn" data-mood="curious">✨ 好奇</button>
+            <button type="button" class="mood-btn" data-mood="breezy">✿ 自在</button>
+            <button type="button" class="mood-btn" data-mood="cozy">☾ 窝着</button>
+            <button type="button" class="mood-btn" data-mood="curious">✦ 好奇</button>
           </div>
         </div>
         <div class="spec-grid" id="spec-grid"></div>
@@ -1706,82 +1723,209 @@ body.modal-open #modal-bg {
     var isNight = (now.h >= 20 || now.h < 6);
     var isMorning = (now.h >= 6 && now.h < 12);
 
-    var poseLabel = "午后晒暖 · LOAFING";
+    var poseLabel = "午后晒暖 · SUNBEAM LOAF";
+    var outsideArt = "";
+    var sillPropArt = "";
     var catArt = "";
-    var extraArt = "";
 
     if (isNight) {
-      poseLabel = "夜晚卷成小毛团 · SLEEPING";
-      // Curled ginger croissant cat
+      poseLabel = "夜晚卷成毛团 · SLEEPING";
+      // Starlit night sky & crescent moon outside window
+      outsideArt =
+        '<rect x="16" y="12" width="170" height="76" fill="url(#dots-ink)"/>' +
+        '<path d="M52,24 A10,10 0 1 0 64,38 A8,8 0 1 1 52,24 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.1"/>' +
+        '<path d="M34,34 L35.2,36.8 L38,38 L35.2,39.2 L34,42 L32.8,39.2 L30,38 L32.8,36.8 Z" fill="var(--amber)" stroke="var(--ink)" stroke-width="0.5"/>' +
+        '<circle cx="76" cy="24" r="1.1" fill="var(--ink)"/><circle cx="132" cy="28" r="1.2" fill="var(--ink)"/>' +
+        '<circle cx="158" cy="21" r="0.9" fill="var(--ink)"/><circle cx="148" cy="40" r="1" fill="var(--ink)"/>';
+      // Curled sleeping Jubao (true organic spiral anatomy)
       catArt =
-        '<ellipse cx="122" cy="74" rx="34" ry="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
-        '<path d="M98,64 Q108,58 118,64 M110,60 Q122,55 132,62 M126,64 Q138,60 146,68" fill="none" stroke="var(--ginger)" stroke-width="1.6"/>' +
-        // Curled head + tucked paws + tail
-        '<circle cx="101" cy="71" r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.7"/>' +
-        '<path d="M91,62 L89,52 L98,58 M104,58 L112,51 L113,61" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5"/>' +
-        '<path d="M95,71 Q98,74 101,71 M104,71 Q107,74 110,71" fill="none" stroke="var(--ink)" stroke-width="1.3"/>' +
-        '<path d="M148,78 Q162,76 160,66 Q158,58 148,62" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>';
-      extraArt = '<text x="148" y="42" font-family="var(--mono)" font-size="11" font-weight="900" fill="var(--ink)">zZz</text>';
+        '<ellipse cx="122" cy="93.5" rx="46" ry="3.2" fill="url(#hatch-fine)"/>' +
+        // Outer curled back & haunch silhouette
+        '<path d="M77,81 C76,65 92,51 118,50 C145,49 166,61 167,79 C168,90 156,94 134,94 L94,94 C82,94 77,89 77,81 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/>' +
+        // Ginger watercolor saddle patch + mackerel stripes radiating along curved spine
+        '<path d="M90,62 C102,51 134,50 152,60 C162,67 164,77 156,82 C142,76 124,72 104,74 C94,72 88,68 90,62 Z" fill="var(--ginger-bg)" stroke="none"/>' +
+        '<path d="M108,52 C111,58 113,64 112,69 M121,51 C124,57 125,64 123,70 M134,53 C136,59 136,66 134,72 M147,57 C148,63 147,69 144,74" fill="none" stroke="var(--ginger)" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<path d="M114,55 L116,60 M127,54 L129,59 M140,56 L141,61" stroke="var(--ink)" stroke-width="0.55"/>' +
+        // Nestled head resting sideways near front
+        '<path d="M84,78 C83,68 91,62 101,62 C111,62 117,69 116,78 C115,86 106,90 96,89 C88,88 84,84 84,78 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>' +
+        // Left & right folded ears with inner concha & tufts
+        '<path d="M88,67 C85,60 87,54 91,54 C94,55 96,60 97,63" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.35" stroke-linejoin="round"/>' +
+        '<path d="M90,63 C90,59 91,57 93,59" fill="none" stroke="var(--ink)" stroke-width="0.7"/>' +
+        '<path d="M104,63 C107,57 112,55 115,57 C116,60 115,65 112,68" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.35" stroke-linejoin="round"/>' +
+        // Serene closed sleeping eyelids, tiny nose & whiskers
+        '<path d="M90,75 Q94,78 97,75 M102,75 Q106,78 109,75" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round"/>' +
+        '<path d="M98,79 L100,81 L102,79 Z" fill="var(--ginger)" stroke="var(--ink)" stroke-width="0.7"/>' +
+        '<path d="M85,78 C79,77 75,78 72,80 M86,81 C80,81 76,83 73,85" fill="none" stroke="var(--ink)" stroke-width="0.65"/>' +
+        // Velvety forepaw tucked gently near muzzle
+        '<path d="M98,86 C103,82 112,82 115,87 C116,90 111,93 103,93 C98,93 96,89 98,86 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M106,87 L107,92 M110,87 L111,91" stroke="var(--ink)" stroke-width="0.7"/>' +
+        // Plush striped tail wrapping gracefully around front onto sill
+        '<path d="M161,85 C166,91 154,95 138,94 C126,93 118,91 116,86 C115,83 121,81 128,83 C138,85 151,85 157,81" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M126,84 C125,88 125,91 127,93 M137,85 C136,89 137,92 139,94 M148,84 C149,88 150,91 151,93" fill="none" stroke="var(--ginger)" stroke-width="1.3"/>' +
+        // Delicate serif sleeping zZz with paper halo for clarity over stars
+        '<text x="148" y="42" font-family="Georgia,serif" font-style="italic" font-size="11" font-weight="700" fill="var(--ink)" stroke="var(--card)" stroke-width="3" paint-order="stroke">z · z · Z</text>';
     } else if (isRain) {
       poseLabel = "窗边听雨 · RAIN WATCH";
-      // Sitting cat facing window watching rain streaks
+      outsideArt =
+        '<rect x="16" y="12" width="170" height="76" fill="var(--sky-bg)"/>' +
+        '<path d="M28,16 L20,38 M48,14 L38,42 M72,18 L64,44 M118,16 L108,44 M144,14 L135,40 M170,18 L161,44 M34,54 L26,78 M64,56 L56,82 M156,54 L148,82" stroke="var(--sky)" stroke-width="0.9" stroke-linecap="round"/>' +
+        '<path d="M56,30 C56,33 58,34 58,32 C58,30 56,28 56,30 Z M126,34 C126,37 128,38 128,36 C128,34 126,32 126,34 Z M42,64 C42,67 44,68 44,66 C44,64 42,62 42,64 Z" fill="var(--card)" stroke="var(--sky)" stroke-width="0.7"/>';
+      // Warm ceramic mug on left sill
+      sillPropArt =
+        '<path d="M36,75 H54 L53,93 H37 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M54,79 C59,79 59,88 53,88" fill="none" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M41,72 C39,68 43,66 41,62 M47,71 C45,67 49,65 47,61" fill="none" stroke="var(--mute)" stroke-width="0.85" stroke-linecap="round"/>';
+      // Seated 3/4 profile Jubao looking up-left at rain on glass
       catArt =
-        '<ellipse cx="118" cy="73" rx="22" ry="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
-        '<circle cx="114" cy="48" r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
-        '<path d="M103,40 L100,28 L110,35 M118,35 L127,28 L126,40" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5"/>' +
-        '<circle cx="109" cy="47" r="1.8" fill="var(--ink)"/><circle cx="119" cy="47" r="1.8" fill="var(--ink)"/>' +
-        '<path d="M112,52 L114,54 L116,52" fill="none" stroke="var(--ink)" stroke-width="1.3"/>' +
-        '<path d="M100,50 L90,48 M100,53 L90,54 M128,50 L138,48 M128,53 L138,54" stroke="var(--ink)" stroke-width="1"/>' +
-        '<path d="M138,84 Q156,82 158,68" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>';
-      extraArt = '<path d="M22,20 L16,36 M36,16 L30,32 M50,22 L44,38" stroke="var(--sky)" stroke-width="1.3" stroke-linecap="round"/>';
+        '<ellipse cx="132" cy="93.5" rx="34" ry="3" fill="url(#hatch-fine)"/>' +
+        // Seated body + arched back + hip haunch
+        '<path d="M108,93 C106,77 109,62 117,53 C124,48 136,48 144,54 C156,63 161,78 158,93 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/>' +
+        '<path d="M123,51 C136,50 151,60 156,74 C150,79 138,79 128,74 C122,68 120,58 123,51 Z" fill="var(--ginger-bg)" stroke="none"/>' +
+        '<path d="M128,53 C136,57 142,62 146,67 M124,61 C133,64 142,68 148,73 M129,70 C138,72 146,75 152,79" fill="none" stroke="var(--ginger)" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<path d="M144,74 C152,75 157,82 155,91" fill="none" stroke="var(--ink)" stroke-width="0.85"/>' +
+        // Turned 3/4 head gazing left-up at rain
+        '<path d="M103,44 C102,34 109,28 119,28 C129,28 136,34 136,44 C136,52 129,57 119,57 C110,57 104,52 103,44 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>' +
+        '<path d="M111,29 C121,28 131,32 135,40 C128,41 121,39 115,35 Z" fill="var(--ginger-bg)"/>' +
+        // Perked listening ears
+        '<path d="M107,33 C104,25 106,19 110,19 C114,21 116,26 117,29" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.35" stroke-linejoin="round"/>' +
+        '<path d="M125,30 C128,23 133,19 137,20 C138,24 137,30 134,35" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.35" stroke-linejoin="round"/>' +
+        '<path d="M109,29 C109,25 110,23 113,25 M129,29 C131,25 133,23 134,26" fill="none" stroke="var(--ink)" stroke-width="0.7"/>' +
+        // Expressive eye with white catchlight + nose + whiskers
+        '<ellipse cx="111" cy="43" rx="2.6" ry="3.1" fill="var(--ink)"/>' +
+        '<circle cx="110.2" cy="41.8" r="0.9" fill="#ffffff"/>' +
+        '<path d="M103,47 L106,48.5 L104,50" fill="none" stroke="var(--ink)" stroke-width="1.1"/>' +
+        '<path d="M105,49 C96,47 90,48 86,49 M105,51 C96,51 90,53 86,55" fill="none" stroke="var(--ink)" stroke-width="0.65"/>' +
+        // Front paws neatly together + coiled tail around haunch
+        '<path d="M108,93 C108,87 115,87 116,93 M117,93 C118,88 124,88 125,93" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<path d="M158,88 C173,88 179,80 175,71 C172,64 165,67 167,73 C169,78 164,83 157,84" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M167,85 L169,89 M173,79 L176,81 M171,72 L175,73" stroke="var(--ginger)" stroke-width="1.2"/>';
     } else if (isMorning) {
       poseLabel = "早起看小鸟 · BIRD WATCH";
-      // Alert sitting cat + tiny bird perched on windowsill
+      // Outside morning twig & finely sketched plump songbird
+      outsideArt =
+        '<rect x="16" y="12" width="170" height="76" fill="var(--sky-bg)"/>' +
+        '<path d="M16,66 C34,63 54,60 76,56 M46,62 C52,55 58,52 63,50" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M62,50 C65,45 71,45 69,50 C67,52 63,52 62,50 Z M30,63 C28,58 34,56 35,61 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="0.9"/>' +
+        // Plump perched sparrow/titmouse
+        '<path d="M38,54 C40,44 51,40 60,44 C64,46 66,51 62,56 C57,60 45,60 38,54 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.25"/>' +
+        '<path d="M44,52 C50,48 56,49 58,54 C53,56 47,55 44,52 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="0.9"/>' +
+        '<path d="M38,54 L27,50 L29,56 Z" fill="var(--ink2)" stroke="var(--ink)" stroke-width="0.9"/>' +
+        '<path d="M63,46 L69,47.5 L63,49.5 Z" fill="var(--ink)"/>' +
+        '<circle cx="59.5" cy="46.2" r="1.4" fill="var(--ink)"/><circle cx="59.9" cy="45.8" r="0.45" fill="#ffffff"/>' +
+        '<path d="M49,59 L47,63 M53,59 L52,62.5" stroke="var(--ink)" stroke-width="1"/>';
+      // Alert upright sitting Jubao watching the bird
       catArt =
-        '<ellipse cx="122" cy="73" rx="21" ry="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
-        '<path d="M112,68 Q122,64 132,68 M112,75 Q122,72 132,75" fill="none" stroke="var(--ginger)" stroke-width="1.5"/>' +
-        '<circle cx="118" cy="48" r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
-        '<path d="M107,39 L105,27 L115,35 M122,35 L131,27 L129,40" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5"/>' +
-        '<circle cx="113" cy="47" r="2" fill="var(--ink)"/><circle cx="123" cy="47" r="2" fill="var(--ink)"/>' +
-        '<path d="M116,52 L118,54 L120,52" fill="none" stroke="var(--ink)" stroke-width="1.3"/>' +
-        '<path d="M104,50 L94,49 M104,53 L94,55 M132,50 L142,49 M132,53 L142,55" stroke="var(--ink)" stroke-width="1"/>' +
-        '<path d="M142,84 Q162,80 162,64" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/>';
-      extraArt =
-        '<ellipse cx="48" cy="76" rx="10" ry="7" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.3"/>' +
-        '<circle cx="56" cy="71" r="4.5" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.3"/>' +
-        '<path d="M60,71 L65,72 L60,74 Z" fill="var(--ink)"/><path d="M38,77 L30,73 L33,80 Z" fill="var(--ink)"/>' +
-        '<path d="M46,83 V91 M51,83 V91" stroke="var(--ink)" stroke-width="1.2"/>';
+        '<ellipse cx="136" cy="93.5" rx="34" ry="3" fill="url(#hatch-fine)"/>' +
+        // Upright seated body
+        '<path d="M111,93 C110,76 112,62 118,54 C126,48 139,49 148,57 C159,66 162,79 159,93 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/>' +
+        '<path d="M126,52 C140,51 154,62 158,76 C149,80 138,78 130,72 C125,65 123,57 126,52 Z" fill="var(--ginger-bg)"/>' +
+        '<path d="M132,54 C140,58 147,64 151,70 M129,63 C138,66 146,70 153,76 M135,73 C143,75 150,79 155,84" fill="none" stroke="var(--ginger)" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<path d="M144,74 C153,75 158,82 155,92" fill="none" stroke="var(--ink)" stroke-width="0.85"/>' +
+        // Slender front legs & sculpted 3-toed paws
+        '<path d="M115,69 L113,91 M123,71 L122,91" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<path d="M107,93 C107,88 115,87 117,93 Z M118,93 C118,88 126,88 127,93 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.25"/>' +
+        '<path d="M111,90 L111,93 M122,90 L122,93" stroke="var(--ink)" stroke-width="0.7"/>' +
+        // Sculpted attentive head
+        '<path d="M105,43 C104,33 111,27 121,27 C131,27 139,33 138,43 C137,51 130,56 121,56 C112,56 106,51 105,43 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.55"/>' +
+        '<path d="M110,30 C118,26 129,27 135,34 C127,36 117,36 110,30 Z" fill="var(--ginger-bg)"/>' +
+        '<path d="M117,31 L119,35 L121,32 L123,35 L125,31" fill="none" stroke="var(--ginger)" stroke-width="1.1"/>' +
+        // Forward-perked ears with tufts
+        '<path d="M108,33 C105,24 106,18 111,18 C115,20 117,25 118,28" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.35" stroke-linejoin="round"/>' +
+        '<path d="M126,29 C129,22 134,18 138,19 C139,23 138,30 135,34" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.35" stroke-linejoin="round"/>' +
+        '<path d="M110,29 C110,25 112,23 114,25 M130,28 C132,24 134,23 135,26" fill="none" stroke="var(--ink)" stroke-width="0.7"/>' +
+        // Bright curious eyes with white specular catchlights
+        '<ellipse cx="114" cy="42" rx="2.5" ry="3.1" fill="var(--ink)"/><circle cx="113.2" cy="40.8" r="0.9" fill="#ffffff"/>' +
+        '<ellipse cx="126" cy="42" rx="2.5" ry="3.1" fill="var(--ink)"/><circle cx="125.2" cy="40.8" r="0.9" fill="#ffffff"/>' +
+        '<path d="M118,46.5 L120,48.5 L122,46.5 Z" fill="var(--ginger)" stroke="var(--ink)" stroke-width="0.7"/>' +
+        '<path d="M117,50 Q120,52 120,49 Q120,52 123,50" fill="none" stroke="var(--ink)" stroke-width="0.9"/>' +
+        '<path d="M107,46 C98,44 93,45 89,47 M107,49 C98,49 93,51 89,53 M134,46 C142,45 147,46 151,48 M134,49 C142,49 147,51 150,53" fill="none" stroke="var(--ink)" stroke-width="0.65"/>' +
+        // Expressive lifted striped tail
+        '<path d="M159,88 C175,85 182,73 179,59 C178,54 173,53 172,58 C172,68 167,79 158,82" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M167,82 L170,86 M174,73 L178,75 M175,64 L179,64" stroke="var(--ginger)" stroke-width="1.2"/>';
     } else {
-      poseLabel = "午后晒太阳 · SUNBEAM LOAF";
-      // Cozy cat loaf with happy closed eyes + warm sunbeam rays
+      poseLabel = "午后晒暖 · SUNBEAM LOAF";
+      // Warm diagonal sunbeams & dust motes across windowpane
+      outsideArt =
+        '<rect x="16" y="12" width="170" height="76" fill="var(--amber-bg)"/>' +
+        '<path d="M22,12 L74,88 H114 L58,12 Z M106,12 L152,88 H172 L126,12 Z" fill="var(--card)" opacity="0.55"/>' +
+        '<line x1="22" y1="12" x2="74" y2="88" stroke="var(--amber)" stroke-width="0.8" stroke-dasharray="3 3"/>' +
+        '<line x1="58" y1="12" x2="114" y2="88" stroke="var(--amber)" stroke-width="0.8" stroke-dasharray="3 3"/>' +
+        '<circle cx="46" cy="34" r="1" fill="var(--amber)"/><circle cx="62" cy="56" r="1.1" fill="var(--amber)"/><circle cx="80" cy="40" r="0.9" fill="var(--amber)"/>';
+      // Classic anatomical afternoon Cat Loaf (香箱座)
       catArt =
-        '<path d="M84,91 Q84,56 122,56 Q156,56 158,91 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
-        '<path d="M104,64 Q120,59 136,64 M102,73 Q120,68 140,73" fill="none" stroke="var(--ginger)" stroke-width="1.6"/>' +
-        '<circle cx="102" cy="57" r="14" fill="var(--card)" stroke="var(--ink)" stroke-width="1.8"/>' +
-        '<path d="M91,48 L89,37 L98,44 M106,44 L115,37 L113,49" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5"/>' +
-        '<path d="M95,57 Q98,54 101,57 M104,57 Q107,54 110,57" fill="none" stroke="var(--ink)" stroke-width="1.4"/>' +
-        '<path d="M100,61 L102,63 L104,61" fill="none" stroke="var(--ink)" stroke-width="1.2"/>' +
-        '<path d="M88,59 L78,57 M88,62 L78,63 M116,59 L126,57 M116,62 L126,63" stroke="var(--ink)" stroke-width="1"/>' +
-        '<path d="M156,88 Q170,84 168,72" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>';
-      extraArt = '<path d="M16,12 L68,91 M36,12 L84,91" stroke="var(--amber)" stroke-width="1" stroke-dasharray="3 3"/>';
+        '<ellipse cx="128" cy="93.5" rx="48" ry="3.2" fill="url(#hatch-fine)"/>' +
+        // Plush striped tail wrapping around haunch onto sill
+        '<path d="M164,84 C178,84 184,89 178,93 C172,95 162,94 156,92" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M168,85 L167,93 M174,87 L173,93" stroke="var(--ginger)" stroke-width="1.2"/>' +
+        // Sculpted loaf body (arched spine, rounded haunch, soft chest)
+        '<path d="M84,92 C82,78 88,63 102,55 C115,48 139,47 154,54 C167,61 171,76 167,92 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.65"/>' +
+        // Ginger tabby saddle wash & organic mackerel stripes
+        '<path d="M104,54 C120,47 146,48 159,59 C166,66 167,77 161,81 C146,79 128,76 114,72 C106,67 102,60 104,54 Z" fill="var(--ginger-bg)"/>' +
+        '<path d="M118,50 C122,57 124,65 122,72 M131,49 C135,57 137,66 135,74 M144,51 C148,59 150,68 147,76 M156,57 C159,64 159,72 156,78" fill="none" stroke="var(--ginger)" stroke-width="1.45" stroke-linecap="round"/>' +
+        '<path d="M124,54 L126,60 M137,54 L139,61 M150,58 L151,64" stroke="var(--ink)" stroke-width="0.55"/>' +
+        // Soft chest ruff & neatly tucked forepaws
+        '<path d="M87,84 C93,80 102,81 106,86 C109,81 117,82 120,88 C121,91 116,93 108,93 L91,93 C86,93 85,88 87,84 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/>' +
+        '<path d="M97,87 L97,93 M112,87 L112,93" stroke="var(--ink)" stroke-width="0.75"/>' +
+        // Sculpted feline head with cheek fluff
+        '<path d="M82,57 C80,47 86,40 97,39 C108,39 116,45 117,55 C117,63 110,69 100,69 C90,69 83,64 82,57 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/>' +
+        '<path d="M86,44 C93,38 106,38 113,44 C106,47 93,47 86,44 Z" fill="var(--ginger-bg)"/>' +
+        '<path d="M94,42 L96,46 L99,43 L102,46 L104,42" fill="none" stroke="var(--ginger)" stroke-width="1.1"/>' +
+        // Cupped ears with inner rims & ear-tuft strokes
+        '<path d="M85,46 C82,37 83,30 88,30 C92,31 95,37 96,40" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<path d="M104,40 C107,33 112,29 116,30 C118,34 117,41 114,46" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<path d="M87,42 C87,37 89,35 92,38 M108,39 C110,35 112,34 113,38" fill="none" stroke="var(--ink)" stroke-width="0.7"/>' +
+        // Contented squinting/smiling eyelids, heart nose, ω mouth & curved whiskers
+        '<path d="M88,54 Q92,50.5 96,54 M102,54 Q106,50.5 110,54" fill="none" stroke="var(--ink)" stroke-width="1.35" stroke-linecap="round"/>' +
+        '<path d="M97,58.5 L99.5,61 L102,58.5 Z" fill="var(--ginger)" stroke="var(--ink)" stroke-width="0.75"/>' +
+        '<path d="M95,62.5 Q99.5,65 99.5,61.5 Q99.5,65 104,62.5" fill="none" stroke="var(--ink)" stroke-width="0.95" stroke-linecap="round"/>' +
+        '<path d="M85,57 C76,55 71,56 66,58 M85,60 C76,60 70,62 66,64 M113,57 C121,55 127,56 132,58 M113,60 C121,60 127,62 131,64" fill="none" stroke="var(--ink)" stroke-width="0.65"/>';
     }
 
+    // Refined double-bordered naturalist purr seal when checked
     var purrBadge = jubaoChecked
-      ? '<rect x="166" y="14" width="66" height="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/>' +
-        '<text x="199" y="28" text-anchor="middle" font-size="10.5" font-weight="900" fill="var(--ink)">♪ 呼噜呼噜</text>'
+      ? '<g transform="translate(178,10)">' +
+          '<rect x="0" y="0" width="76" height="22" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/>' +
+          '<rect x="2.5" y="2.5" width="71" height="17" fill="none" stroke="var(--amber)" stroke-width="0.9"/>' +
+          '<text x="38" y="14.5" text-anchor="middle" font-size="10" font-weight="900" fill="var(--ink)">♪ 呼噜安心</text>' +
+        '</g>'
       : '';
 
-    // Potted botanical plant on the right + windowsill frame
+    // Detailed terracotta pot + 5-frond botanical fern & trailing ivy on right windowsill
+    var potPlantArt =
+      '<g>' +
+        // Trailing ivy vine draping over sill edge
+        '<path d="M250,65 C262,70 267,82 263,99" fill="none" stroke="var(--ink)" stroke-width="1.1"/>' +
+        '<path d="M257,72 C263,69 266,75 260,78 C256,77 255,74 257,72 Z M261,84 C268,82 270,88 264,91 C260,90 259,86 261,84 Z M261,96 C267,96 268,102 262,103 C258,101 259,97 261,96 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="0.95"/>' +
+        // 3 botanical leafy fronds rising from pot
+        '<path d="M236,63 C229,51 221,42 214,37 M237,63 C237,49 238,37 240,28 M239,63 C247,51 255,44 263,40" fill="none" stroke="var(--ink)" stroke-width="1.15" stroke-linecap="round"/>' +
+        // Veined leaves along left, center & right stems
+        '<path d="M225,48 C216,47 215,40 223,41 C226,42 227,46 225,48 Z M219,41 C212,38 214,31 220,34 C222,36 222,39 219,41 Z M230,54 C223,55 220,50 226,48 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1"/>' +
+        '<path d="M238,48 C230,45 230,38 237,40 C240,42 240,46 238,48 Z M239,40 C247,38 248,31 240,33 C238,35 238,38 239,40 Z M240,31 C237,23 244,22 244,29 C243,31 241,32 240,31 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1"/>' +
+        '<path d="M248,51 C256,50 257,43 249,44 C247,46 247,49 248,51 Z M256,44 C264,44 266,37 258,38 C255,40 255,42 256,44 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1"/>' +
+        // Terracotta pot with double lip rim, curved contour shading & saucer
+        '<path d="M214,94 H260 L257,91 H217 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.2"/>' +
+        '<path d="M219,91 L215,67 H259 L255,91 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.35"/>' +
+        '<path d="M246,68 L244,90 M250,68 L248,90 M254,68 L252,90" stroke="var(--ink)" stroke-width="0.55"/>' +
+        '<rect x="212" y="62" width="50" height="5.5" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.35"/>' +
+      '</g>';
+
     var svg =
-      '<svg viewBox="0 0 244 104" aria-label="橘宝观察角">' +
-      '<rect x="6" y="8" width="232" height="84" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 2"/>' +
-      extraArt +
+      '<svg viewBox="0 0 280 112" aria-label="橘宝观察角">' +
+      '<defs><clipPath id="jb-win-clip"><rect x="16" y="12" width="170" height="76"/></clipPath></defs>' +
+      // Wooden casement window frame & muntin grid
+      '<rect x="10" y="6" width="182" height="88" fill="var(--card)" stroke="var(--ink)" stroke-width="1.4"/>' +
+      '<g clip-path="url(#jb-win-clip)">' + outsideArt + '</g>' +
+      '<rect x="16" y="12" width="170" height="76" fill="none" stroke="var(--ink)" stroke-width="1"/>' +
+      '<line x1="101" y1="12" x2="101" y2="88" stroke="var(--ink)" stroke-width="2.2"/>' +
+      '<line x1="16" y1="50" x2="186" y2="50" stroke="var(--ink)" stroke-width="1.8"/>' +
+      // Wooden sill ledge + bullnose moulding & shadow
+      '<path d="M3,94 H277 L273,101 H7 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>' +
+      '<line x1="14" y1="97.5" x2="195" y2="97.5" stroke="var(--rule)" stroke-width="0.7"/>' +
+      '<rect x="10" y="101" width="260" height="6" fill="url(#hatch-fine)" stroke="var(--ink)" stroke-width="0.8"/>' +
+      sillPropArt +
+      potPlantArt +
       catArt +
-      // Little potted plant on right side of sill
-      '<path d="M196,91 L200,72 H220 L224,91 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.4"/>' +
-      '<path d="M210,72 V54 M210,64 C200,60 200,52 208,55 M210,60 C220,56 220,48 212,52" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.3"/>' +
       purrBadge +
-      '<line x1="4" y1="92" x2="240" y2="92" stroke="var(--ink)" stroke-width="2.2"/>' +
       '</svg>';
 
     document.getElementById("jubao-scene").innerHTML = svg;
@@ -1799,20 +1943,71 @@ body.modal-open #modal-bg {
       mBtns[i].className = "mood-btn" + (d.mood === mVal ? " on" : "");
     }
 
-    // 1. Water jar SVG with 0..4 leaves growing along stem
+    // 1. Hand-Blown Botanical Carafe & Living Veined Stem (0..4 cups)
     var w = d.water;
+    var waterTopY = 64 - w * 6.5;
     var leavesSvg = "";
-    if (w >= 1) leavesSvg += '<path d="M34,36 C25,35 23,28 31,29 C33,30 34,33 34,36 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.3"/>';
-    if (w >= 2) leavesSvg += '<path d="M34,30 C43,29 45,22 37,23 C35,24 34,27 34,30 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.3"/>';
-    if (w >= 3) leavesSvg += '<path d="M34,23 C25,21 24,14 31,16 C33,17 34,20 34,23 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.3"/>';
-    if (w >= 4) leavesSvg += '<path d="M34,15 C30,8 38,8 34,15 Z M34,15 C42,12 43,19 36,18 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.3"/>';
-    var waterLevelY = 50 - w * 4;
+    if (w === 0) {
+      leavesSvg = '<path d="M64,25 C61,19 67,19 64,25 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.1"/>';
+    }
+    if (w >= 1) {
+      // Lower-left sculpted veined leaf
+      leavesSvg +=
+        '<path d="M64,36 C56,35 47,30 39,25 C43,35 52,40 64,36 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<path d="M63,35.5 C55,34 48,30 41,26 M54,33 L51,36 M48,30 L46,33" fill="none" stroke="var(--ink)" stroke-width="0.55"/>';
+    }
+    if (w >= 2) {
+      // Mid-right sculpted veined leaf
+      leavesSvg +=
+        '<path d="M65,30 C74,28 83,23 91,17 C86,28 77,34 65,30 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<path d="M66,29.5 C74,28 82,23 89,18 M75,26 L78,29 M81,22 L83,25" fill="none" stroke="var(--ink)" stroke-width="0.55"/>';
+    }
+    if (w >= 3) {
+      // Upper-left sculpted veined leaf
+      leavesSvg +=
+        '<path d="M64,23 C56,21 49,15 44,9 C51,12 58,16 64,23 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="1.15" stroke-linejoin="round"/>' +
+        '<path d="M63,22 C57,19 51,15 46,11" fill="none" stroke="var(--ink)" stroke-width="0.55"/>';
+    }
+    if (w >= 4) {
+      // Blooming 5-petal botanical wildflower crown + water sparkles
+      leavesSvg +=
+        '<g transform="translate(64,12)">' +
+          '<path d="M0,-1 C-3,-8 3,-8 0,-1 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1"/>' +
+          '<path d="M1,0 C8,-4 9,2 1,0 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1"/>' +
+          '<path d="M1,1 C7,6 2,10 1,1 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1"/>' +
+          '<path d="M-1,1 C-7,6 -2,10 -1,1 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1"/>' +
+          '<path d="M-1,0 C-8,-4 -9,2 -1,0 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1"/>' +
+          '<circle cx="0" cy="0" r="2.2" fill="var(--amber)" stroke="var(--ink)" stroke-width="0.9"/>' +
+        '</g>' +
+        '<path d="M96,12 L97,15 L100,16 L97,17 L96,20 L95,17 L92,16 L95,15 Z" fill="var(--sky)" stroke="var(--ink)" stroke-width="0.45"/>';
+    }
+
     var waterSvg =
-      '<svg viewBox="0 0 68 58">' +
-      '<rect x="22" y="34" width="24" height="20" fill="var(--card)" stroke="var(--ink)" stroke-width="1.6"/>' +
-      (w > 0 ? '<rect x="23" y="' + waterLevelY + '" width="22" height="' + (53 - waterLevelY) + '" fill="var(--sky-bg)" stroke="none"/>' : '') +
-      '<line x1="20" y1="34" x2="48" y2="34" stroke="var(--ink)" stroke-width="1.8"/>' +
-      '<path d="M34,50 V16" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<svg viewBox="0 0 128 74">' +
+      '<defs><clipPath id="carafe-clip"><path d="M56,28 C56,35 43,41 43,54 C43,64 51,69 64,69 C77,69 85,64 85,54 C85,41 72,35 72,28 Z"/></clipPath></defs>' +
+      '<ellipse cx="64" cy="70" rx="26" ry="2.8" fill="url(#hatch-fine)"/>' +
+      // Flask silhouette
+      '<path d="M55,27 C55,34 42,41 42,54 C42,64.5 50.5,69.5 64,69.5 C77.5,69.5 86,64.5 86,54 C86,41 73,34 73,27" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>' +
+      // Water fill & surface meniscus inside curved glass
+      '<g clip-path="url(#carafe-clip)">' +
+        (w > 0 ? '<rect x="40" y="' + waterTopY + '" width="48" height="' + (71 - waterTopY) + '" fill="var(--sky-bg)"/>' +
+          '<ellipse cx="64" cy="' + waterTopY + '" rx="21" ry="2.4" fill="var(--card)" stroke="var(--sky)" stroke-width="1"/>' +
+          '<line x1="50" y1="' + (waterTopY + 5) + '" x2="60" y2="' + (waterTopY + 5) + '" stroke="var(--sky)" stroke-width="0.7"/>' +
+          '<line x1="68" y1="' + (waterTopY + 9) + '" x2="77" y2="' + (waterTopY + 9) + '" stroke="var(--sky)" stroke-width="0.7"/>' : '') +
+        // River pebbles at bottom of flask
+        '<ellipse cx="55" cy="66.5" rx="4.5" ry="2.2" fill="var(--sunk)" stroke="var(--ink)" stroke-width="0.8"/>' +
+        '<ellipse cx="65" cy="67" rx="5.5" ry="2.3" fill="var(--sunk)" stroke="var(--ink)" stroke-width="0.8"/>' +
+        '<ellipse cx="74" cy="66" rx="4" ry="2" fill="var(--sunk)" stroke="var(--ink)" stroke-width="0.8"/>' +
+        // Submerged fine rootlets
+        '<path d="M64,58 C61,61 58,63 56,65 M64,59 C67,62 69,64 71,65" fill="none" stroke="var(--ink2)" stroke-width="0.7"/>' +
+      '</g>' +
+      // Flared lip rim, specular glass arc & apothecary calibration ticks
+      '<path d="M55,27 C55,34 42,41 42,54 C42,64.5 50.5,69.5 64,69.5 C77.5,69.5 86,64.5 86,54 C86,41 73,34 73,27" fill="none" stroke="var(--ink)" stroke-width="1.5"/>' +
+      '<ellipse cx="64" cy="26.5" rx="10.5" ry="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1.35"/>' +
+      '<path d="M47,48 C45.5,54 47.5,60 51.5,63.5" fill="none" stroke="var(--ink)" stroke-width="0.75" stroke-linecap="round"/>' +
+      '<path d="M77,58 H81 M78,52 H82 M77,46 H81 M75,40 H79" stroke="var(--ink)" stroke-width="0.75"/>' +
+      // Organic botanical stem & leaves
+      '<path d="M64,59 C63,46 65,33 64,15" fill="none" stroke="var(--ink)" stroke-width="1.45" stroke-linecap="round"/>' +
       leavesSvg +
       '</svg>';
 
@@ -1822,38 +2017,124 @@ body.modal-open #modal-bg {
     }
     dotsHtml += '</div>';
 
-    // 2. Jubao card SVG (cat paw + feather wand)
+    // 2. Peeking Ginger Cat Study + Bamboo Feather Teaser Wand
+    var jubaoEyes = d.jubao
+      ? '<path d="M35,44 Q39,40.5 43,44 M50,44 Q54,40.5 58,44" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"/>'
+      : '<ellipse cx="39" cy="43.5" rx="2.7" ry="3.2" fill="var(--ink)"/><circle cx="38.2" cy="42.2" r="0.95" fill="#ffffff"/>' +
+        '<ellipse cx="54" cy="43.5" rx="2.7" ry="3.2" fill="var(--ink)"/><circle cx="53.2" cy="42.2" r="0.95" fill="#ffffff"/>';
+
     var jubaoSvg =
-      '<svg viewBox="0 0 68 58">' +
-      '<ellipse cx="34" cy="39" rx="13" ry="10" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.6"/>' +
-      '<circle cx="21" cy="25" r="4.5" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.4"/>' +
-      '<circle cx="30" cy="19" r="4.5" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.4"/>' +
-      '<circle cx="40" cy="19" r="4.5" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.4"/>' +
-      '<circle cx="48" cy="26" r="4.5" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.4"/>' +
-      (d.jubao ? '<path d="M51,10 L54,15 L59,13 L55,18 L57,23 L52,20 L48,23 L49,17 L45,14 L50,14 Z" fill="var(--amber)" stroke="var(--ink)" stroke-width="0.9"/>' : '') +
+      '<svg viewBox="0 0 128 74">' +
+      // Cushion / windowsill edge across bottom with stitched seam
+      '<rect x="8" y="61" width="112" height="10" fill="url(#hatch-fine)" stroke="var(--ink)" stroke-width="1.2"/>' +
+      '<line x1="12" y1="64" x2="116" y2="64" stroke="var(--ink)" stroke-width="0.7" stroke-dasharray="3 2"/>' +
+      // Peeking sculpted cat head & shoulders
+      '<path d="M23,61 C22,52 25,44 29,39 C26,30 28,20 33,19 C38,20 41,26 42,29 C46,28 51,28 55,29 C57,25 62,19 67,19 C71,21 71,30 68,39 C72,44 74,52 72,61 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.55" stroke-linejoin="round"/>' +
+      // Ginger tabby crown & ear patches + forehead M
+      '<path d="M31,31 C38,26 57,26 65,32 C58,36 38,36 31,31 Z" fill="var(--ginger-bg)"/>' +
+      '<path d="M31,29 C29,24 31,21 34,22 C37,24 39,27 40,29 Z M57,29 C59,25 63,21 66,22 C68,24 67,29 66,31 Z" fill="var(--ginger-bg)" stroke="var(--ink)" stroke-width="0.8"/>' +
+      '<path d="M41,31 L43.5,35.5 L46.5,32 L49.5,35.5 L52,31" fill="none" stroke="var(--ginger)" stroke-width="1.15" stroke-linecap="round"/>' +
+      '<path d="M26,45 L31,46 M25,49 L30,49 M67,45 L62,46 M68,49 L63,49" stroke="var(--ginger)" stroke-width="1.1" stroke-linecap="round"/>' +
+      jubaoEyes +
+      // Cute nose, mouth & sweeping whiskers
+      '<path d="M44.5,48.5 L46.5,51 L48.5,48.5 Z" fill="var(--ginger)" stroke="var(--ink)" stroke-width="0.75"/>' +
+      '<path d="M42.5,52.5 Q46.5,55 46.5,51.5 Q46.5,55 50.5,52.5" fill="none" stroke="var(--ink)" stroke-width="0.95" stroke-linecap="round"/>' +
+      '<path d="M31,49 C22,47 16,48 12,50 M31,52 C22,52 16,54 12,56 M62,49 C70,47 75,48 79,50 M62,52 C70,52 75,54 78,56" fill="none" stroke="var(--ink)" stroke-width="0.65"/>' +
+      // Two velvety sculpted 3-toed forepaws gripping the cushion edge
+      '<path d="M24,63 C23,56 32,55 37,59 C39,61 38,65 32,65 C27,65 24,65 24,63 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.35"/>' +
+      '<path d="M29,60 L29,64.5 M33,60 L33,64.5" stroke="var(--ink)" stroke-width="0.75"/>' +
+      '<path d="M56,59 C61,55 70,56 69,63 C69,65 66,65 61,65 C55,65 54,61 56,59 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.35"/>' +
+      '<path d="M60,60 L60,64.5 M64,60 L64,64.5" stroke="var(--ink)" stroke-width="0.75"/>' +
+      // Segmented bamboo teaser rod + silk string + brass bell + layered multi-barb feather
+      '<path d="M122,9 C110,13 98,17 87,19" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M109,12 L111,16 M97,15.5 L98.5,19" stroke="var(--ink)" stroke-width="1.3"/>' +
+      '<path d="M87,19 C86,23 86,26 87,29" fill="none" stroke="var(--ink)" stroke-width="0.8"/>' +
+      '<circle cx="87" cy="30" r="2.7" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.1"/>' +
+      '<line x1="85.2" y1="31" x2="88.8" y2="31" stroke="var(--ink)" stroke-width="0.7"/>' +
+      // Detailed curved bird feather (rachis + layered notched vanes + ginger band)
+      '<path d="M87,32 C93,34 102,40 107,50 C102,52 96,50 92,46 L94,44 L90,43 C87,40 86,36 87,32 Z" fill="' + (d.jubao ? 'var(--ginger-bg)' : 'var(--amber-bg)') + '" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M87,32 C94,38 100,44 106,50" fill="none" stroke="var(--ink)" stroke-width="1.05"/>' +
+      '<path d="M91,36 L95,35 M95,40 L100,39 M98,44 L103,43 M92,39 L89,41 M96,43 L93,46" stroke="var(--ink)" stroke-width="0.6"/>' +
+      (d.jubao ? '<text x="108" y="34" font-size="12" font-weight="900" fill="var(--ink)">♪</text><path d="M81,27 C79,29 79,31 81,33 M93,27 C95,29 95,31 93,33" fill="none" stroke="var(--amber)" stroke-width="0.9"/>' : '') +
       '</svg>';
 
-    // 3. Ukulele card SVG (4-string soundhole + notes)
+    // 3. 32-Degree Tilted Luthier Soprano Ukulele + Botanical Sprig
+    var ukuBodyFill = d.ukulele ? "var(--amber-bg)" : "var(--card)";
     var ukuSvg =
-      '<svg viewBox="0 0 68 58">' +
-      '<path d="M22,42 C16,42 16,31 23,31 C20,24 28,21 32,26 L49,11 L53,15 L36,30 C41,35 37,46 28,45 C25,45 23,44 22,42 Z" fill="' + (d.ukulele ? 'var(--amber-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.6"/>' +
-      '<circle cx="29" cy="35" r="3.6" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.3"/>' +
-      '<line x1="25" y1="39" x2="50" y2="14" stroke="var(--ink)" stroke-width="1"/>' +
-      (d.ukulele ? '<text x="10" y="20" font-size="13" font-weight="900" fill="var(--ink)">♪</text><text x="48" y="46" font-size="13" font-weight="900" fill="var(--ink)">♫</text>' : '') +
+      '<svg viewBox="0 0 128 74">' +
+      // Subtle botanical laurel sprig under lower bout
+      '<path d="M74,64 C88,62 103,56 115,47" fill="none" stroke="var(--ink)" stroke-width="1" stroke-linecap="round"/>' +
+      '<path d="M85,61 C83,55 90,52 92,58 C91,60 88,61 85,61 Z M96,57 C96,50 103,48 104,54 C102,56 99,57 96,57 Z M106,51 C107,45 113,44 114,49 C112,51 109,52 106,51 Z" fill="var(--sage-bg)" stroke="var(--ink)" stroke-width="0.9"/>' +
+      // Soprano Ukulele constructed in clean symmetric luthier coordinates, rotated -30 deg
+      '<g transform="translate(62,38) rotate(-30)">' +
+        // 3D side-rib thickness shadow
+        '<path d="M-47,3 C-47,-14 -34,-18 -23,-14 C-18,-12 -14,-9 -10,-11 C-5,-14 3,-12 4,3 C3,18 -5,20 -10,17 C-14,15 -18,18 -23,20 C-34,24 -47,20 -47,3 Z" fill="url(#hatch-fine)" stroke="var(--ink)" stroke-width="1.1"/>' +
+        // True figure-8 wooden soundboard
+        '<path d="M-47,0 C-47,-17 -34,-21 -23,-17 C-18,-15 -14,-12 -10,-14 C-5,-17 3,-15 4,0 C3,15 -5,17 -10,14 C-14,12 -18,15 -23,17 C-34,21 -47,17 -47,0 Z" fill="' + ukuBodyFill + '" stroke="var(--ink)" stroke-width="1.5"/>' +
+        // Delicate spruce wood-grain lines
+        '<path d="M-43,-6 H-28 M-42,7 H-26" stroke="var(--rule)" stroke-width="0.6"/>' +
+        // Double-ring inlaid soundhole rosette
+        '<circle cx="-13" cy="0" r="6.8" fill="none" stroke="var(--ink)" stroke-width="0.8" stroke-dasharray="1.8 1.2"/>' +
+        '<circle cx="-13" cy="0" r="5" fill="url(#hatch-cross)" stroke="var(--ink)" stroke-width="1.2"/>' +
+        // Carved bridge & saddle
+        '<rect x="-35" y="-6.5" width="4.2" height="13" fill="var(--ink2)" stroke="var(--ink)" stroke-width="0.9"/>' +
+        '<line x1="-32.5" y1="-5.5" x2="-32.5" y2="5.5" stroke="var(--card)" stroke-width="1"/>' +
+        // Tapered neck & fretboard with 7 fret wires & position dots
+        '<path d="M-5,-4.4 L35,-3.2 V3.2 L-5,4.4 Z" fill="var(--sunk)" stroke="var(--ink)" stroke-width="1.25"/>' +
+        '<path d="M1,-4.1 V4.1 M7,-3.9 V3.9 M13,-3.8 V3.8 M19,-3.6 V3.6 M24,-3.5 V3.5 M29,-3.4 V3.4 M34,-3.2 V3.2" stroke="var(--ink)" stroke-width="0.7"/>' +
+        '<circle cx="10" cy="0" r="0.85" fill="var(--ink)"/><circle cx="21.5" cy="0" r="0.85" fill="var(--ink)"/>' +
+        // Crowned headstock & 4 ivory tuning pegs
+        '<path d="M35,-3.2 L40,-6.5 H50 C52,-6.5 52,-4 51,0 C52,4 52,6.5 50,6.5 H40 L35,3.2 Z" fill="' + ukuBodyFill + '" stroke="var(--ink)" stroke-width="1.35"/>' +
+        '<path d="M42,-6.5 V-9.5 M47,-6.5 V-9.5 M42,6.5 V9.5 M47,6.5 V9.5" stroke="var(--ink)" stroke-width="1"/>' +
+        '<circle cx="42" cy="-10.2" r="1.7" fill="var(--card)" stroke="var(--ink)" stroke-width="0.95"/>' +
+        '<circle cx="47" cy="-10.2" r="1.7" fill="var(--card)" stroke="var(--ink)" stroke-width="0.95"/>' +
+        '<circle cx="42" cy="10.2" r="1.7" fill="var(--card)" stroke="var(--ink)" stroke-width="0.95"/>' +
+        '<circle cx="47" cy="10.2" r="1.7" fill="var(--card)" stroke="var(--ink)" stroke-width="0.95"/>' +
+        // All 4 parallel nylon strings from saddle to nut
+        '<line x1="-32.5" y1="-2.5" x2="35" y2="-2.1" stroke="var(--ink)" stroke-width="0.55"/>' +
+        '<line x1="-32.5" y1="-0.85" x2="35" y2="-0.7" stroke="var(--ink)" stroke-width="0.55"/>' +
+        '<line x1="-32.5" y1="0.85" x2="35" y2="0.7" stroke="var(--ink)" stroke-width="0.55"/>' +
+        '<line x1="-32.5" y1="2.5" x2="35" y2="2.1" stroke="var(--ink)" stroke-width="0.55"/>' +
+      '</g>' +
+      (d.ukulele ? '<text x="14" y="23" font-size="13" font-weight="900" fill="var(--ink)">♪</text><text x="27" y="15" font-size="11" font-weight="900" fill="var(--ink)">♫</text><path d="M22,29 C26,24 31,22 36,22" fill="none" stroke="var(--amber)" stroke-width="1" stroke-dasharray="2 2"/>' : '') +
       '</svg>';
 
-    // 4. Reading / Sketchbook card SVG (open book + pressed flower)
+    // 4. 3/4 Open Hardcover Field Journal, Pressed Wuhan Ginkgo Leaf & Vintage Dip Pen
+    var ginkgoFill = d.read ? "var(--amber-bg)" : "var(--sage-bg)";
     var readSvg =
-      '<svg viewBox="0 0 68 58">' +
-      '<path d="M10,44 Q22,38 34,44 V18 Q22,12 10,18 Z" fill="' + (d.read ? 'var(--sage-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.6"/>' +
-      '<path d="M58,44 Q46,38 34,44 V18 Q46,12 58,18 Z" fill="' + (d.read ? 'var(--sage-bg)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.6"/>' +
-      '<line x1="15" y1="24" x2="29" y2="24" stroke="var(--ink)" stroke-width="1.1"/>' +
-      '<line x1="15" y1="30" x2="28" y2="30" stroke="var(--ink)" stroke-width="1.1"/>' +
-      '<circle cx="46" cy="27" r="2.2" fill="var(--amber)" stroke="var(--ink)" stroke-width="1"/>' +
-      '<circle cx="46" cy="22" r="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
-      '<circle cx="46" cy="32" r="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
-      '<circle cx="41" cy="27" r="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
-      '<circle cx="51" cy="27" r="2.2" fill="var(--card)" stroke="var(--ink)" stroke-width="1"/>' +
+      '<svg viewBox="0 0 128 74">' +
+      '<ellipse cx="62" cy="65" rx="48" ry="3.2" fill="url(#hatch-fine)"/>' +
+      // Outer dark cloth-bound hardcover boards
+      '<path d="M12,56 Q37,51 62,59 Q87,51 112,56 L109,18 Q85,13 62,21 Q39,13 15,18 Z" fill="var(--sunk)" stroke="var(--ink)" stroke-width="1.45" stroke-linejoin="round"/>' +
+      // Stacked page-edge thickness lines (3 signatures)
+      '<path d="M15,54 Q38,49 62,57 Q86,49 109,54" fill="none" stroke="var(--ink)" stroke-width="0.8"/>' +
+      '<path d="M16,52 Q38,47 62,55 Q86,47 108,52" fill="none" stroke="var(--ink)" stroke-width="0.7"/>' +
+      // Left & right arched cream pages
+      '<path d="M17,50 Q39,45 62,53 V20 Q39,12 17,17 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.35" stroke-linejoin="round"/>' +
+      '<path d="M107,50 Q85,45 62,53 V20 Q85,12 107,17 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.35" stroke-linejoin="round"/>' +
+      // Center spine crease shadow
+      '<line x1="60.5" y1="21" x2="60.5" y2="51.5" stroke="var(--rule)" stroke-width="0.7"/>' +
+      '<line x1="63.5" y1="21" x2="63.5" y2="51.5" stroke="var(--rule)" stroke-width="0.7"/>' +
+      // Swallowtail ribbon bookmark draping from spine
+      '<path d="M60,55 L57,70 L61,66.5 L64.5,70 L64,55 Z" fill="' + (d.read ? 'var(--ginger-bg)' : 'var(--amber-bg)') + '" stroke="var(--ink)" stroke-width="1.1" stroke-linejoin="round"/>' +
+      // Left page: miniature illuminated drop-cap frame & fine text lines
+      '<rect x="23" y="21" width="11" height="11" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="0.9"/>' +
+      '<text x="28.5" y="29.5" text-anchor="middle" font-family="Georgia,serif" font-size="9" font-weight="900" fill="var(--ink)">R</text>' +
+      '<path d="M37,23 Q46,21.5 55,23 M37,27 Q46,25.5 55,27 M37,31 Q46,29.5 54,31 M23,36 Q39,33.5 55,36 M23,40 Q39,37.5 55,40 M23,44 Q37,42 49,43.5" fill="none" stroke="var(--ink2)" stroke-width="0.8" stroke-linecap="round"/>' +
+      // Right page: Pressed Bilobed Wuhan Ginkgo Leaf Specimen + Dichotomous Veins + Mounting Tape
+      '<path d="M81,47 C82,42 82,38 83,35" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<path d="M83,36 C74,34 69,28 71,22 C75,20 80,22 83,27 C84,21 90,19 95,22 C98,27 92,34 83,36 Z" fill="' + ginkgoFill + '" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M83,35 L74,24 M83,35 L78,22 M83,35 L82,27 M83,35 L88,22 M83,35 L93,24" stroke="var(--ink)" stroke-width="0.55"/>' +
+      // Herbarium mounting paper tape strip across ginkgo stem
+      '<path d="M77,42 L86,40 L87,43 L78,45 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="0.75"/>' +
+      // Vintage wooden dip pen with split nib resting diagonally on right margin
+      '<g transform="translate(108,35) rotate(26)">' +
+        '<path d="M-2,-24 L2,-24 L2.6,12 L-2.6,12 Z" fill="var(--amber-bg)" stroke="var(--ink)" stroke-width="1.1"/>' +
+        '<rect x="-2.6" y="10" width="5.2" height="3.5" fill="var(--sunk)" stroke="var(--ink)" stroke-width="0.9"/>' +
+        '<path d="M-2.2,13.5 L-3.2,19 L0,26 L3.2,19 L2.2,13.5 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="1.05" stroke-linejoin="round"/>' +
+        '<line x1="0" y1="26" x2="0" y2="18.5" stroke="var(--ink)" stroke-width="0.8"/>' +
+        '<circle cx="0" cy="18" r="0.9" fill="var(--ink)"/>' +
+      '</g>' +
       '</svg>';
 
     var lblJ = c.lblJubao || "陪橘宝";
