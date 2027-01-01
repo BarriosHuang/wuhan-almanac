@@ -1,0 +1,147 @@
+# 江汉历书 · Ephemeris Wuhanensis — 系统架构、数据流与操作手册 (MANUAL)
+
+> 版本：Rev 1.0 · 2027-01-01 · 武汉（`30.5928°N, 114.3055°E` · `Asia/Shanghai UTC+8`）  
+> 状态：源码、Cloudflare D1 表结构与生产环境（`https://wuhan-almanac.pages.dev`）已双重实测验证  
+> 图文交互完整版：[江汉历书_EPHEMERIS_WUHANENSIS_系统架构与操作手册_MANUAL.html](file:///Users/wilson/agy/%E6%B1%9F%E6%B1%89%E5%8E%86%E4%B9%A6_EPHEMERIS_WUHANENSIS_%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E4%B8%8E%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C_MANUAL.html)
+
+---
+
+## 01 · 设计哲学与墨水屏工程约束
+
+- **目标设备**：Kindle Paperwhite 5（11th Gen，`PW5`，6.8 寸 300 PPI 16 阶灰阶墨水屏，物理分辨率 `1236×1648`，固件 `5.19.2`），同时兼容 Mac 与手机浏览器访问。
+- **铜版画排线替代中间灰**：禁用 CSS 阴影与渐变，使用 5 组内联 SVG `<pattern>`（45° 斜纹、加密斜纹、交叉排线、点刻、两江水纹）在 300 PPI 黑白屏上呈现清晰层次。
+- **零动画与防残影机制**：禁用全部 CSS 动画与过渡；时钟按分钟整点静默更新（无秒针）；提供手动 `[清屏]`（260ms 黑 → 170ms 白全屏反色重绘）与默认开启的整点自动清屏。
+- **武汉网络零外链秒开**：前端单文件零 Google Fonts、零第三方 CDN；公共气象、AQI 与汇率由同源边缘接口 `/api/data` 统一拉取。
+- **免越狱「顶栏视觉消隐」与「疏朗 / 全景」模式**：
+  - Kindle 原生浏览器顶部保留白色地址栏（且 KOReader 属于本地电子书阅读器，不能直接运行动态网页看板）。
+  - 页面采用去除顶边框的开放式报头与浏览器白色顶栏融合，并提供一键切换 **`疏朗`**（`?airy=1`）大字模式，隐藏跨区航尺与汇率条，将释放出的纵向空间让给天象、气温、月历、龙骨四事与压舱铭文。
+
+---
+
+## 02 · 五栏版面与纯本地历算引擎
+
+1. **Band 1 · 报头与纪年栏**：公历、农历干支、二十四节气与七十二候、武汉静默时钟及工具栏（`疏朗 / 清屏 / 反色 / A± / ?`）。
+2. **Band 2 · 双联铜版画**：
+   - **左盘（江汉浑天 · 纯本地离线计算）**：基于儒略日、太阳黄经 `λ`、赤纬与均时差计算武汉真实日出/日中/日落、太阳实时仰角与昼长；以朔望月周期 `29.53059` 日渲染交叉排线月相盘；底部附 **2027 年轮刻度尺**。
+   - **右盘（江城气象 · `/api/data` 实况）**：实时温度/体感/湿度/气压/AQI、8 方位风向玫瑰、武汉湿冷/暑热生活提示、24 小时温雨曲线与未来 4 日预报。
+3. **Band 3 · 同轴三地航尺**（疏朗模式可收起）：`武汉·BGC (UTC+8)`、`欧洲 CET`、`美东 EST` 24 小时昼夜标尺与 `15–22h` 欧亚协同窗。
+4. **Band 4 · 当月历表 × 龙骨每日四事**：
+   - 左栏：周一起始月历（含节气日点标）+ 下节气、岁时节日与自定义锚点倒计时。
+   - 右栏：测深状态（浅滩 / 巡航 / 深水）+ 饮水四刻、动身、留白、止键 4 枚 0ms 反色打卡格 + 汇率/日照速览条。
+5. **Band 5 · 压舱铭文与微缩状态栏**：36 则按日轮换铭文（点按左侧印章手动切换）、实况更新时间、D1 同步状态与整点清屏状态。
+
+---
+
+## 03 · 整体架构与三路数据流
+
+```text
+[01 发布网页 · 更新代码时执行]
+  Mac · AGY (public/, functions/, migrations/, wrangler.toml)
+    ──(Wrangler / git push)──> Cloudflare Pages + GitHub
+    ──(访问网址)──> Kindle / 手机 / Mac 浏览器
+
+[02 更新公共信息 · 打开页面时及每 15 分钟]
+  看板页面 (每分钟本地重算时钟与天象)
+    <──(同源 GET /api/data)──> Cloudflare Pages Function (边缘缓存 10m)
+    <──(三路并行查询, 4.5s 超时)──> Open-Meteo 天气 · Open-Meteo AQI · Open ER-API 汇率
+
+[03 同步打卡与测深 · 配置口令后点击 350ms 防抖上传 + 每 5 分钟拉取]
+  Kindle / 手机 / Mac (0ms 本地写入 localStorage + outbox 队列)
+    <──(Bearer / HttpOnly Cookie → /api/keel)──> 鉴权去重与折叠引擎
+    <──(SQL 事务)──> Cloudflare D1 (wuhan-almanac-db, APAC): keel_events + keel_daily
+```
+
+- **部署后，Mac 可以关机**：日常运行时 Kindle 直接访问 Cloudflare 边缘网络。
+- **状态栏判读**：右下角显示 `本地存储` 表示尚未配置同步口令（仅保存在当前设备本地）；显示 `D1 已同步` 表示云端同步正常；显示 `待补传 N` 表示离线队列仍有未确认事件。
+
+---
+
+## 04 · 看板自动刷新与三级降级时序
+
+1. `GET /` 加载单文件页面后，0ms 读取本地缓存配置、打卡状态与上一次天气实况。
+2. 定时器对齐整分，每分钟在本地重算时钟、太阳仰角、月相、农历与航尺（整点按需执行清屏）。
+3. 打开页面时及每 15 分钟发起 `GET /api/data`，边缘并行查询天气、AQI 与汇率（天气为主数据，AQI 或汇率超时可独立留空而不阻断主响应）。
+4. 若 `/api/data` 不可用（例如双击打开本地单文件 HTML），客户端自动降级直连 Open-Meteo 获取天气并沿用缓存 AQI/汇率；完全断网时保留上次实况与全部本地天象历算。
+5. **如何判断数据是否新鲜**：右上角时钟走动仅代表本机页面运行中；判断天气新鲜度请看左下角 **`实况 HH:MM`**。
+
+---
+
+## 05 · 打卡同步、断网补传与幂等去重
+
+### 正常跨设备同步（Kindle → 手机）
+1. 在 Kindle 点一次「饮水」，本地 0ms 将杯数从 `1` 改为 `2` 并立即刷新墨水屏，同时生成唯一 `event_id`、当前毫秒戳 `tsMs` 与 `delta: +1` 的事件写入离线队列 `wuhan_almanac_outbox_v1`。
+2. 停止点击约 `350ms` 后合批发送 `POST /api/keel`（连续点击自动合并为一次请求）。
+3. 服务端恒定时间比对 `KEEL_AUTH_TOKEN` 的 SHA-256 摘要，以 `INSERT OR IGNORE` 写入 `keel_events`，随后按 `(event_ts_ms ASC, event_id ASC)` 重新折叠当日 `keel_daily` 并返回 `acceptedIds` 与最新 `today`。
+4. 客户端移除已确认事件，并将请求在途期间新产生的点击叠加在服务端 `today` 上。
+5. 手机在打开页面、切回前台或每 5 分钟定时发起 `events: []` 的同步拉取，自动更新为 `2` 杯。
+
+### 断网并发打卡与丢包重试去重
+- 假设起始为 `1` 杯：`08:30` Kindle 断网记 1 杯（事件 A 暂存本地队列）；`08:40` 手机在线记 1 杯（事件 B 入库，云端 `2` 杯）；`09:00` Kindle 恢复联网 `0.5s` 后自动补传事件 A（沿用 `08:30` 原时间戳与原 ID），服务端按时间线合并为 **`3` 杯**，互不覆盖。
+- 若确认响应丢包导致 Kindle 重发同一事件 A，因 `event_id` 主键唯一，D1 严格忽略重复插入，仍为 `3` 杯。
+- **注意区别**：网络重发沿用同一 `event_id` 只计一次；如果人手为同一杯水在两台设备分别各点一次，会生成两个不同 `event_id`，会计作两杯。
+
+---
+
+## 06 · 本机与云端数据结构字典
+
+### 浏览器 `localStorage`（每台设备各存一份）
+- `wuhan_almanac_cfg_v1`：字号、疏朗/全景、反色、整点清屏、自定义倒计时与设备名。
+- `wuhan_almanac_device_id_v1`：当前设备持久随机 ID（`dev_xxxxxxxx`）。
+- `wuhan_almanac_sync_token_v1`：当前设备本地保存的同步口令（绝不写入源码）。
+- `wuhan_almanac_wx_v1`：最近一次成功的武汉公共实况缓存。
+- `wuhan_almanac_keel_YYYY-MM-DD`：按武汉日期（`UTC+8`）划分的每日状态缓存。
+- `wuhan_almanac_outbox_v1`：断网待传事件队列（上限 2000 条）。
+- `wuhan_almanac_migrated_v1`：本机旧记录迁移完成日期表。
+
+### Cloudflare D1（`wuhan-almanac-db` · APAC）
+- **`keel_events`**（明细表）：`event_id (PK)`, `day_date`, `event_ts_ms`, `event_time_cst`, `received_ts_ms`, `device_id`, `device_label`, `field`, `op`, `delta_int`, `value_int`, `value_text`。
+- **`keel_daily`**（汇总表）：`day_date (PK)`, `water`, `move`, `craft`, `sleep`, `sounding`, `event_count`, `first_event_ts_ms`, `last_event_ts_ms`, `updated_time_cst`。
+
+### 合并规则要点
+- `water`：逐杯累加（`delta +1`，上限 4）；满 4 再点写入 `reset` 归零；`migrate` 仅在当日尚无实时饮水事件时生效。
+- `move / craft / sleep`：各字段独立保留最后一次 `set` 状态，互不覆盖。
+- `sounding`：取最后一次选择的 `shallow / cruise / deep`。
+- `event_count`：包含迁移与归零事件总数，不能直接当作饮水杯数。
+- **选表建议**：查某日最终结果看 `keel_daily`，查具体打卡时刻、设备来源或重置历史看 `keel_events`。
+
+---
+
+## 07 · 旧记录自动迁移与 CSV / JSON 导出
+
+1. **自动迁移**：在存有旧记录的原设备浏览器填入同步口令保存，客户端自动扫描未迁移日期，按非默认字段生成固定 ID `mig_<deviceId>_<day>_<field>`（时间戳取当天 `00:00:01+08:00` 占位值），每批最多 120 条上传，剩余项 `1.2s` 后续传。
+2. **清除缓存前核对**：先确认原设备无「待补传」，再导出一份完整 JSON 抽查旧日期；旧记录迁移占位时间不可用来推断实际饮水时刻。
+3. **导出接口（`GET /api/keel`）**：支持 `from`、`to`（`YYYY-MM-DD`，默认近 30 天）、`type`（`daily | events | both`）、`format`（`json | csv`）、`download=1`（CSV 自动附 UTF-8 BOM）。
+
+```bash
+# 每日汇总 CSV
+curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
+  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=daily&format=csv&download=1" \
+  -o wuhan-daily.csv
+
+# 逐条打卡明细 CSV
+curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
+  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=events&format=csv&download=1" \
+  -o wuhan-events.csv
+
+# 完整 JSON（含 daily + events）
+curl -H "Authorization: Bearer <YOUR_KEEL_AUTH_TOKEN>" \
+  "https://wuhan-almanac.pages.dev/api/keel?from=2027-01-01&to=2027-01-31&type=both&format=json"
+```
+
+---
+
+## 08 · Kindle 5.19.2 调校与日常运维命令
+
+- **Kindle PW5 (`5.19.2`) 常亮**：在 USB 根目录创建无后缀空文件 `TESTD_PREVENT_SCREENSAVER`，安全弹出并重启 Kindle 即可关闭自动锁屏（删除该文件并重启可恢复）；5.19 原生菜单另可在「设置 → 设备选项 → 休眠定时器」设为最长 1 小时，页面同时内置 Chromium Screen Wake Lock。
+- **单次口令导入**：在设备浏览器访问一次 `https://wuhan-almanac.pages.dev/#token=<YOUR_KEEL_AUTH_TOKEN>`，页面保存后自动清除地址栏中的 `#token=`。
+- **日常运维命令**：
+  ```bash
+  # 重新部署 Pages（自动同步 D1 绑定）
+  npx wrangler pages deploy --branch main --cwd /Users/wilson/agy/wuhan-almanac
+
+  # 轮换同步口令
+  npx wrangler pages secret put KEEL_AUTH_TOKEN --project-name wuhan-almanac
+
+  # 全量冷备份 D1 数据库
+  npx wrangler d1 export wuhan-almanac-db --remote --output=wuhan-almanac-backup.sql
+  ```
