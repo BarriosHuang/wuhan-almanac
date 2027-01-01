@@ -496,7 +496,7 @@ body.mono-eink .outing-tip {
 .spec-title {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
 }
 .spec-title b {
   font-size: 0.86rem;
@@ -508,6 +508,7 @@ body.mono-eink .outing-tip {
   font-size: 0.6rem;
   color: var(--mute);
   letter-spacing: 0.1em;
+  margin-left: 5px;
 }
 
 .mood-bar {
@@ -544,7 +545,8 @@ body.mono-eink .outing-tip {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: 7px;
 }
 
@@ -553,17 +555,18 @@ body.mono-eink .outing-tip {
   border: 1.5px dashed var(--rule);
   background: var(--paper);
   color: var(--ink);
-  padding: 16px 6px 8px;
+  padding: 14px 5px 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 4px;
   text-align: center;
   cursor: pointer;
   border-radius: 0;
   font-family: var(--serif-cn);
   min-height: 0;
+  overflow: hidden;
 }
 .spec-card.done {
   border: 2.2px solid var(--ink);
@@ -599,11 +602,11 @@ body.mono-eink .spec-card.done {
 }
 
 .spec-svg {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   width: 100%;
   max-width: 152px;
-  min-height: 78px;
-  max-height: 112px;
+  min-height: 0;
+  max-height: 108px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -785,6 +788,7 @@ body.mono-eink .family-note { background: #ffffff; }
   flex-direction: column;
   justify-content: center;
   gap: 4px;
+  overflow-y: auto;
 }
 .curio-q {
   font-size: 0.88rem;
@@ -802,6 +806,15 @@ body.mono-eink .family-note { background: #ffffff; }
   display: none;
 }
 .curio-a.open { display: block; }
+.curio-box.ans-open .curio-q {
+  font-size: 0.78rem;
+  line-height: 1.26;
+}
+.curio-box.ans-open .curio-a {
+  font-size: 0.73rem;
+  line-height: 1.32;
+  padding: 3px 6px;
+}
 body.mono-eink .curio-a {
   background: #ffffff;
   border-left-color: #000000;
@@ -865,17 +878,49 @@ body.airy .wx-4days,
 body.airy .day-trio {
   display: none;
 }
-body.airy .sky-temp { font-size: 2.5rem; }
+body.airy .band-hero {
+  flex: 0.94 1 0;
+}
+body.airy .band-specimens {
+  flex: 1.22 1 0;
+}
+body.airy .band-bottom {
+  flex: 0.94 1 0;
+}
+body.airy .sky-temp { font-size: 2.45rem; }
 body.airy .spec-grid {
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+body.airy .spec-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 5px 10px;
+  gap: 10px;
 }
 body.airy .spec-svg {
-  max-width: 140px;
-  min-height: 54px;
-  max-height: 72px;
+  flex: 0 0 94px;
+  width: 94px;
+  max-width: 94px;
+  height: 100%;
+  max-height: 64px;
+  min-height: 0;
 }
-body.airy .spec-name { font-size: 1rem; }
-body.airy .curio-q { font-size: 0.96rem; }
+body.airy .spec-card > div:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 18px;
+}
+body.airy .spec-name { font-size: 0.98rem; }
+body.airy .water-dots {
+  justify-content: flex-start;
+  margin-top: 3px;
+}
+body.airy .curio-q { font-size: 0.94rem; }
+body.airy .curio-box.ans-open .curio-q { font-size: 0.8rem; }
 
 /* ================= ANTI-GHOSTING FLASH OVERLAY ================= */
 #flash-layer {
@@ -1133,7 +1178,7 @@ body.modal-open #modal-bg {
             <span class="mood-lbl">今日心情</span>
             <button type="button" class="mood-btn" data-mood="sunny">☀ 晴朗</button>
             <button type="button" class="mood-btn" data-mood="breezy">✿ 自在</button>
-            <button type="button" class="mood-btn" data-mood="cozy">☾ 窝着</button>
+            <button type="button" class="mood-btn" data-mood="cozy">♥ 窝着</button>
             <button type="button" class="mood-btn" data-mood="curious">✦ 好奇</button>
           </div>
         </div>
@@ -2343,6 +2388,10 @@ body.modal-open #modal-bg {
     var ansEl = document.getElementById("curio-a");
     ansEl.textContent = "A. " + item.a;
     ansEl.className = "curio-a" + (state.curioOpen ? " open" : "");
+    var curioBox = ansEl.parentNode && ansEl.parentNode.parentNode;
+    if (curioBox) {
+      curioBox.className = "curio-box" + (state.curioOpen ? " ans-open" : "");
+    }
     document.getElementById("btn-flip").textContent = state.curioOpen ? "收起答案" : "翻开答案";
   }
 
