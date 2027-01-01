@@ -696,14 +696,14 @@ body.mono-eink .w-dot.on {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 3px;
-  margin: 3px 0 5px;
+  margin: 2px 0 3px;
 }
 .wk-cell {
   border: 1px solid var(--rule);
   background: var(--paper);
   text-align: center;
-  padding: 3px 1px;
-  line-height: 1.15;
+  padding: 2px 1px;
+  line-height: 1.12;
 }
 .wk-cell .wk-d {
   display: block;
@@ -745,23 +745,30 @@ body.mono-eink .wk-cell.today .wk-d {
 .cd-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 .cd-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   border-top: 1px dotted var(--rule);
-  padding-top: 4px;
-  font-size: 0.76rem;
+  padding-top: 3px;
+  font-size: 0.74rem;
+  line-height: 1.22;
 }
 .cd-row b { font-weight: 900; }
+.cd-dt {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: var(--mute);
+  margin-left: 3px;
+}
 .cd-num {
   font-family: var(--mono);
   font-weight: 900;
-  font-size: 0.84rem;
-  padding: 1px 6px;
+  font-size: 0.78rem;
+  padding: 0 5px;
   border: 1.2px solid var(--ink);
   background: var(--amber-bg);
   white-space: nowrap;
@@ -1004,15 +1011,17 @@ body.modal-open #modal-bg {
   font-weight: 700;
   margin-bottom: 3px;
 }
-.modal-card input[type="text"] {
+.modal-card input[type="text"],
+.modal-card textarea {
   width: 100%;
   font-family: var(--mono);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   padding: 7px 8px;
   border: 1.5px solid var(--ink);
   background: var(--paper);
   color: var(--ink);
   border-radius: 0;
+  line-height: 1.48;
 }
 .modal-card button {
   font-family: var(--sans-cn);
@@ -1259,16 +1268,11 @@ body.modal-open #modal-bg {
       <button type="button" id="btn-exp-json">导出 Rosa JSON</button>
     </div>
 
-    <h3>二、期待日倒数 &amp; 家里小便签</h3>
-    <div class="m-row">
-      <div class="m-fld">
-        <label for="in-ms-title">期待的日子名称</label>
-        <input type="text" id="in-ms-title" placeholder="例如：暑假开始 / 家庭旅行 / 生日" maxlength="20">
-      </div>
-      <div class="m-fld">
-        <label for="in-ms-date">目标日期 (YYYY-MM-DD)</label>
-        <input type="text" id="in-ms-date" placeholder="2027-07-01" maxlength="10">
-      </div>
+    <h3>二、期待日程清单 &amp; 家里小便签（保存后自动云端同步到 Kindle）</h3>
+    <p>每行写一条 <code>日期 名称</code>：具体日期写 <code>2027-01-23 寒假开始</code>（过期自动翻篇），每年固定日子写 <code>02-08 Rosa 生日 ★</code>（每年自动循环）。平时在电脑或手机打开此页修改保存，Kindle 会自动同步。</p>
+    <div class="m-fld" style="margin-bottom:8px">
+      <label for="in-milestones">期待日程清单（每行一条）</label>
+      <textarea id="in-milestones" rows="4" placeholder="2027-01-23 寒假开始&#10;02-08 Rosa 生日 ★&#10;2027-07-01 暑假开始" autocomplete="off" spellcheck="false"></textarea>
     </div>
     <div class="m-fld" style="margin-bottom:6px">
       <label for="in-family-note">家里小便签（选填，留空则不显示，适合留一句鼓励或今日提醒）</label>
@@ -1517,6 +1521,81 @@ body.modal-open #modal-bg {
     } catch (e) {}
   }
 
+  function defaultMilestones() {
+    return [
+      { date: "2027-01-23", title: "寒假开始" },
+      { date: "02-08", title: "Rosa 生日 ★" },
+      { date: "2027-07-01", title: "暑假开始" }
+    ];
+  }
+
+  function normalizeMilestoneDate(raw) {
+    var s = String(raw || "").trim().replace(/[.\/]/g, "-");
+    var mFull = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (mFull) {
+      return mFull[1] + "-" + pad2(Number(mFull[2])) + "-" + pad2(Number(mFull[3]));
+    }
+    var mRec = s.match(/^(\d{1,2})-(\d{1,2})$/);
+    if (mRec) {
+      return pad2(Number(mRec[1])) + "-" + pad2(Number(mRec[2]));
+    }
+    return "";
+  }
+
+  function parseMilestonesText(text) {
+    var lines = String(text || "").split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      if (!ln) continue;
+      var parts = ln.split(/\s+/);
+      if (parts.length < 2) continue;
+      var norm = normalizeMilestoneDate(parts[0]);
+      var title = parts.slice(1).join(" ").trim().slice(0, 24);
+      if (norm && title) {
+        out.push({ date: norm, title: title });
+      }
+    }
+    return out;
+  }
+
+  function formatMilestonesText(list) {
+    var arr = list || [];
+    var lines = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].date && arr[i].title) {
+        lines.push(arr[i].date + " " + arr[i].title);
+      }
+    }
+    return lines.join("\n");
+  }
+
+  function resolveMilestone(item, todayStr, nowY) {
+    var norm = normalizeMilestoneDate(item && item.date);
+    if (!norm) return null;
+    var targetStr = norm;
+    var shortTag = "";
+    if (norm.length === 5) {
+      // Recurring annual MM-DD
+      var partsR = norm.split("-");
+      shortTag = Number(partsR[0]) + "." + Number(partsR[1]);
+      targetStr = nowY + "-" + norm;
+      var diffR = daysBetween(todayStr, targetStr);
+      if (diffR !== null && diffR < 0) {
+        targetStr = (nowY + 1) + "-" + norm;
+        diffR = daysBetween(todayStr, targetStr);
+      }
+      if (diffR === null || diffR < 0) return null;
+      return { title: item.title, date: targetStr, shortTag: shortTag, diff: diffR };
+    } else {
+      var partsF = norm.split("-");
+      shortTag = Number(partsF[1]) + "." + Number(partsF[2]);
+      var diffF = daysBetween(todayStr, targetStr);
+      if (diffF === null || diffF < 0) return null;
+      return { title: item.title, date: targetStr, shortTag: shortTag, diff: diffF };
+    }
+  }
+
   function loadCfg() {
     var def = {
       airy: false,
@@ -1525,12 +1604,13 @@ body.modal-open #modal-bg {
       scaleIdx: 1,
       autoFlash: true,
       deviceLabel: detectDefaultLabel(),
-      msTitle: "暑假开始",
-      msDate: "2027-07-01",
+      milestones: defaultMilestones(),
       familyNote: "",
       lblJubao: "陪橘宝",
       lblUkulele: "尤克里里",
-      lblRead: "读一页书"
+      lblRead: "读一页书",
+      cfgUpdatedTsMs: 0,
+      cfgDirty: false
     };
     try {
       var raw = localStorage.getItem(KEY_ROSA_CFG);
@@ -1538,6 +1618,14 @@ body.modal-open #modal-bg {
         var parsed = JSON.parse(raw);
         for (var k in parsed) {
           if (parsed.hasOwnProperty(k)) def[k] = parsed[k];
+        }
+        // Migrate legacy single-date config (including untouched old default "暑假开始")
+        if (!parsed.milestones || !parsed.milestones.length) {
+          if (parsed.msTitle && parsed.msDate && !(parsed.msTitle === "暑假开始" && parsed.msDate === "2027-07-01")) {
+            def.milestones = [{ date: normalizeMilestoneDate(parsed.msDate) || parsed.msDate, title: parsed.msTitle }];
+          } else {
+            def.milestones = defaultMilestones();
+          }
         }
       }
     } catch (e) {}
@@ -2341,7 +2429,7 @@ body.modal-open #modal-bg {
     }
     document.getElementById("week-strip").innerHTML = wkHtml;
 
-    // Countdown 1: Weekend or Next Holiday
+    // Countdown 1: Weekend status
     var cdRows = "";
     if (dow === 0 || dow === 6) {
       cdRows += '<div class="cd-row"><span>周末愉快 ★</span><span class="cd-num">就是今天</span></div>';
@@ -2350,24 +2438,33 @@ body.modal-open #modal-bg {
       cdRows += '<div class="cd-row"><span>距离周末</span><span class="cd-num">还有 ' + toSat + ' 天</span></div>';
     }
 
-    // Next upcoming holiday
-    var nextHol = null;
-    for (var j = 0; j < HOLIDAYS.length; j++) {
-      var diffH = daysBetween(state.todayStr, HOLIDAYS[j].date);
-      if (diffH !== null && diffH >= 0) {
-        nextHol = { name: HOLIDAYS[j].name, diff: diffH };
-        break;
+    // Countdown 2 & 3: Nearest 2 upcoming milestones (custom list prioritized, fallback to holidays)
+    var upcoming = [];
+    var customList = (state.cfg.milestones && state.cfg.milestones.length) ? state.cfg.milestones : defaultMilestones();
+    for (var mIdx = 0; mIdx < customList.length; mIdx++) {
+      var rCustom = resolveMilestone(customList[mIdx], state.todayStr, now.y);
+      if (rCustom) upcoming.push(rCustom);
+    }
+    upcoming.sort(function (a, b) { return a.diff - b.diff; });
+
+    if (upcoming.length < 2) {
+      for (var j = 0; j < HOLIDAYS.length && upcoming.length < 2; j++) {
+        var rHol = resolveMilestone({ date: HOLIDAYS[j].date, title: HOLIDAYS[j].name }, state.todayStr, now.y);
+        if (rHol) {
+          var dup = false;
+          for (var u = 0; u < upcoming.length; u++) {
+            if (upcoming[u].date === rHol.date) { dup = true; break; }
+          }
+          if (!dup) upcoming.push(rHol);
+        }
       }
+      upcoming.sort(function (a, b) { return a.diff - b.diff; });
     }
 
-    // Custom milestone
-    var customDiff = state.cfg.msDate ? daysBetween(state.todayStr, state.cfg.msDate) : null;
-    if (state.cfg.msTitle && customDiff !== null && customDiff >= 0) {
-      cdRows += '<div class="cd-row"><span><b>' + escHtml(state.cfg.msTitle) + '</b></span><span class="cd-num">' +
-        (customDiff === 0 ? '就在今天！' : '还有 ' + customDiff + ' 天') + '</span></div>';
-    } else if (nextHol) {
-      cdRows += '<div class="cd-row"><span><b>' + escHtml(nextHol.name) + '</b></span><span class="cd-num">' +
-        (nextHol.diff === 0 ? '就在今天！' : '还有 ' + nextHol.diff + ' 天') + '</span></div>';
+    for (var k = 0; k < Math.min(2, upcoming.length); k++) {
+      var ev = upcoming[k];
+      cdRows += '<div class="cd-row"><span><b>' + escHtml(ev.title) + '</b><span class="cd-dt">' + ev.shortTag + '</span></span>' +
+        '<span class="cd-num">' + (ev.diff === 0 ? '就在今天！' : '还有 ' + ev.diff + ' 天') + '</span></div>';
     }
     document.getElementById("cd-list").innerHTML = cdRows;
   }
@@ -2625,6 +2722,7 @@ body.modal-open #modal-bg {
 
     var outbox = loadOutbox();
     var batch = outbox.slice(0, 120);
+    var sendingCfg = Boolean(state.cfg.cfgDirty);
     var payload = {
       deviceId: getDeviceId(),
       deviceLabel: state.cfg.deviceLabel || detectDefaultLabel(),
@@ -2633,6 +2731,18 @@ body.modal-open #modal-bg {
       metrics: ["rosa_mood", "rosa_water", "rosa_jubao", "rosa_ukulele", "rosa_read"],
       events: batch
     };
+    if (sendingCfg) {
+      payload.boardConfig = {
+        updatedTsMs: state.cfg.cfgUpdatedTsMs || Date.now(),
+        data: {
+          milestones: state.cfg.milestones || defaultMilestones(),
+          familyNote: state.cfg.familyNote || "",
+          lblJubao: state.cfg.lblJubao || "陪橘宝",
+          lblUkulele: state.cfg.lblUkulele || "尤克里里",
+          lblRead: state.cfg.lblRead || "读一页书"
+        }
+      };
+    }
 
     try {
       var xhr = new XMLHttpRequest();
@@ -2676,6 +2786,25 @@ body.modal-open #modal-bg {
 
               state.day = overlayPendingOnToday(srv, rem);
               saveDayState(state.todayStr, state.day);
+            }
+
+            if (sendingCfg) {
+              state.cfg.cfgDirty = false;
+              saveCfg(state.cfg);
+            }
+            if (resp.boardConfig && resp.boardConfig.data) {
+              var srvTs = Number(resp.boardConfig.updatedTsMs) || 0;
+              if (srvTs > (Number(state.cfg.cfgUpdatedTsMs) || 0)) {
+                var bd = resp.boardConfig.data;
+                if (bd.milestones && bd.milestones.length) state.cfg.milestones = bd.milestones;
+                if (typeof bd.familyNote === "string") state.cfg.familyNote = bd.familyNote;
+                if (bd.lblJubao) state.cfg.lblJubao = bd.lblJubao;
+                if (bd.lblUkulele) state.cfg.lblUkulele = bd.lblUkulele;
+                if (bd.lblRead) state.cfg.lblRead = bd.lblRead;
+                state.cfg.cfgUpdatedTsMs = srvTs;
+                state.cfg.cfgDirty = false;
+                saveCfg(state.cfg);
+              }
             }
 
             var n = getWuhanNow();
@@ -2743,8 +2872,7 @@ body.modal-open #modal-bg {
   function openSettings() {
     document.getElementById("in-sync-token").value = getSyncToken();
     document.getElementById("in-dev-label").value = state.cfg.deviceLabel || detectDefaultLabel();
-    document.getElementById("in-ms-title").value = state.cfg.msTitle || "";
-    document.getElementById("in-ms-date").value = state.cfg.msDate || "";
+    document.getElementById("in-milestones").value = formatMilestonesText(state.cfg.milestones || defaultMilestones());
     document.getElementById("in-family-note").value = state.cfg.familyNote || "";
     document.getElementById("in-lbl-jubao").value = state.cfg.lblJubao || "陪橘宝";
     document.getElementById("in-lbl-ukulele").value = state.cfg.lblUkulele || "尤克里里";
@@ -2856,13 +2984,15 @@ body.modal-open #modal-bg {
   document.getElementById("btn-save-settings").addEventListener("click", function () {
     setSyncToken(document.getElementById("in-sync-token").value);
     state.cfg.deviceLabel = document.getElementById("in-dev-label").value.trim() || detectDefaultLabel();
-    state.cfg.msTitle = document.getElementById("in-ms-title").value.trim();
-    state.cfg.msDate = document.getElementById("in-ms-date").value.trim();
+    var parsedMs = parseMilestonesText(document.getElementById("in-milestones").value);
+    state.cfg.milestones = parsedMs.length ? parsedMs : defaultMilestones();
     state.cfg.familyNote = document.getElementById("in-family-note").value.trim();
     state.cfg.lblJubao = document.getElementById("in-lbl-jubao").value.trim() || "陪橘宝";
     state.cfg.lblUkulele = document.getElementById("in-lbl-ukulele").value.trim() || "尤克里里";
     state.cfg.lblRead = document.getElementById("in-lbl-read").value.trim() || "读一页书";
     state.cfg.autoFlash = document.getElementById("chk-auto-flash").checked;
+    state.cfg.cfgUpdatedTsMs = Date.now();
+    state.cfg.cfgDirty = true;
     saveCfg(state.cfg);
     closeSettings();
     renderAll();

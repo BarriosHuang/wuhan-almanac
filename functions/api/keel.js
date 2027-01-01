@@ -905,6 +905,66 @@ function selectMetricKeysForBoard(defsMap, boardId, explicitKeys, categoryFilter
   return list.map((d) => d.metric_key);
 }
 
+async function loadBoardConfig(db, boardId) {
+  try {
+    const row = await db
+      .prepare("SELECT board_id, config_json, updated_ts_ms, updated_time_cst, updated_device_id FROM board_configs WHERE board_id = ?")
+      .bind(boardId)
+      .first();
+    if (!row) return null;
+    return {
+      boardId: row.board_id,
+      data: safeJsonParse(row.config_json, {}),
+      updatedTsMs: Number(row.updated_ts_ms) || 0,
+      updatedTimeCst: row.updated_time_cst || null,
+      updatedDeviceId: row.updated_device_id || ""
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function maybeUpsertBoardConfig(db, boardId, incoming, deviceId, nowMs) {
+  if (!incoming || typeof incoming !== "object") return null;
+  const dataObj = incoming.data && typeof incoming.data === "object" ? incoming.data : incoming;
+  let serialized = "";
+  try {
+    serialized = JSON.stringify(dataObj);
+  } catch (e) {
+    return null;
+  }
+  if (!serialized || serialized.length > 16384) return null;
+  const incomingTs = Number.isFinite(Number(incoming.updatedTsMs)) && Number(incoming.updatedTsMs) > 0
+    ? Math.round(Number(incoming.updatedTsMs))
+    : nowMs;
+  try {
+    const existing = await db
+      .prepare("SELECT updated_ts_ms FROM board_configs WHERE board_id = ?")
+      .bind(boardId)
+      .first();
+    if (existing && Number(existing.updated_ts_ms || 0) > incomingTs) {
+      return await loadBoardConfig(db, boardId);
+    }
+    const nowCst = toShanghaiIso(incomingTs);
+    await db
+      .prepare(
+        "INSERT OR REPLACE INTO board_configs (board_id, config_json, updated_ts_ms, updated_time_cst, updated_device_id) " +
+          "VALUES (?, ?, ?, ?, ?)"
+      )
+      .bind(boardId, serialized, incomingTs, nowCst, deviceId || "")
+      .run();
+    return {
+      boardId,
+      data: dataObj,
+      updatedTsMs: incomingTs,
+      updatedTimeCst: nowCst,
+      updatedDeviceId: deviceId || ""
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
   if (!env || !env.DB) {
@@ -1000,6 +1060,14 @@ export async function onRequestPost(context) {
     const classicDays = await recomputeTouchedMetrics(env.DB, touchedPairs, defsMap);
     await maybeUpsertTerminalDevice(env.DB, deviceId, deviceLabel, boardId, validEvents.length > 0, nowMs);
 
+    let boardConfig = null;
+    if (body && body.boardConfig && typeof body.boardConfig === "object") {
+      boardConfig = await maybeUpsertBoardConfig(env.DB, boardId, body.boardConfig, deviceId, nowMs);
+    }
+    if (!boardConfig) {
+      boardConfig = await loadBoardConfig(env.DB, boardId);
+    }
+
     const targetDay =
       body && typeof body.day === "string" && DATE_RE.test(body.day) ? body.day : serverDay;
 
@@ -1042,6 +1110,7 @@ export async function onRequestPost(context) {
         acceptedIds,
         today,
         metrics: metricsMap,
+        boardConfig,
         days: classicDays
       },
       200,
@@ -1111,12 +1180,26 @@ export async function onRequestGet(context) {
       const devRes = await env.DB.prepare(
         "SELECT * FROM terminal_devices ORDER BY last_seen_ts_ms DESC"
       ).all();
+      let boardConfigs = [];
+      try {
+        const bcRes = await env.DB.prepare(
+          "SELECT board_id, config_json, updated_ts_ms, updated_time_cst, updated_device_id FROM board_configs ORDER BY board_id ASC"
+        ).all();
+        boardConfigs = ((bcRes && bcRes.results) || []).map((r) => ({
+          boardId: r.board_id,
+          data: safeJsonParse(r.config_json, {}),
+          updatedTsMs: Number(r.updated_ts_ms) || 0,
+          updatedTimeCst: r.updated_time_cst || null,
+          updatedDeviceId: r.updated_device_id || ""
+        }));
+      } catch (e) {}
       return jsonResponse(
         {
           ok: true,
           timezone: "Asia/Shanghai",
           metricDefs: orderedDefs.map(formatMetricDefApi),
-          devices: (devRes && devRes.results) || []
+          devices: (devRes && devRes.results) || [],
+          boardConfigs
         },
         200,
         extraHeaders
